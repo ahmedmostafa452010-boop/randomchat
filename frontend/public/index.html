@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Random chat - test client</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Random chat</h1>
+        <span id="status" class="pill">offline</span>
+      </header>
+
+      <section class="row">
+        <button id="start" disabled>Start</button>
+        <button id="next" disabled>Next</button>
+        <button id="disconnect" disabled>Disconnect</button>
+        <span id="partner" class="muted">no partner</span>
+      </section>
+
+      <section id="log" class="log" aria-live="polite"></section>
+
+      <form id="composer" class="row">
+        <input id="text" type="text" maxlength="2000" placeholder="Type a message" autocomplete="off" disabled />
+        <button id="send" type="submit" disabled>Send</button>
+      </form>
+
+      <footer class="muted">
+        <span id="stats">-</span>
+        <span id="me"></span>
+      </footer>
+    </main>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

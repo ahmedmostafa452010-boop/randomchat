@@ -1,0 +1,31 @@
+# Render blueprint: the free single-instance mode of this same project.
+#
+# Free plan = no card. The service sleeps after ~15 minutes without traffic and
+# wakes on the next request (first load after sleep takes ~30s).
+#
+# Deploy: push this repository to GitHub, then in Render choose
+# "New +" -> "Blueprint" and pick the repository. Render reads this file.
+services:
+  - type: web
+    name: randomchat
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node dist/backend/main.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Single instance, no Redis, no PostgreSQL: matching lives in the process.
+      - key: STORAGE_MODE
+        value: memory
+      - key: SERVE_STATIC
+        value: 'true'
+      - key: TRUST_PROXY
+        value: '1'
+      - key: LOG_LEVEL
+        value: info
+      - key: SESSION_SECRET
+        generateValue: true
