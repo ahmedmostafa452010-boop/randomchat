@@ -166,6 +166,29 @@
       </div>
     </footer>
 
+    <div id="modechoice" class="overlay" hidden>
+      <div class="agecard modecard">
+        <h2>إزاي تحب تتكلم؟</h2>
+        <p>اختار طريقة المحادثة. الاختيار بيمشي معاك طول الجلسة.</p>
+        <div class="modebtns">
+          <button id="choose-text" class="modebtn text" type="button">
+            <span class="modeicon" aria-hidden="true">💬</span>
+            <strong>دردشة نصية</strong>
+            <small>ابدأ فورًا بالكتابة</small>
+          </button>
+          <button id="choose-video" class="modebtn video" type="button">
+            <span class="modeicon" aria-hidden="true">🎥</span>
+            <strong>دردشة فيديو</strong>
+            <small>قريبًا</small>
+          </button>
+        </div>
+        <p id="video-note" class="videonote" hidden>
+          الفيديو لسه مش متاح. تقدر تبدأ دلوقتي بالدردشة النصية، ونبلّغك أول ما الفيديو يشتغل.
+          <button id="video-to-text" class="mini" type="button">ابدأ بالدردشة النصية</button>
+        </p>
+      </div>
+    </div>
+
     <div id="agegate" class="overlay" hidden>
       <div class="agecard">
         <h2>هذه مساحة 18+</h2>
@@ -196,7 +219,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/app.js?v=8', function () {}); }
+        function startApp() { load('/app.js?v=9', function () {}); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

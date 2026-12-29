@@ -116,12 +116,42 @@
     });
   }
 
+  /* Text-or-video choice, shown right after the 18+ gate. */
+  const modeChoice = document.getElementById('modechoice');
+  const videoNote = document.getElementById('video-note');
+  let chatStarted = false;
+
+  function showModeChoice() {
+    if (modeChoice) modeChoice.hidden = false;
+  }
+
+  function startChat() {
+    if (chatStarted) return;
+    chatStarted = true;
+    localStorage.setItem('rc-mode', 'text');
+    if (modeChoice) modeChoice.hidden = true;
+    if (socket && socket.start) socket.start();
+  }
+
+  const chooseText = document.getElementById('choose-text');
+  const chooseVideo = document.getElementById('choose-video');
+  const videoToText = document.getElementById('video-to-text');
+  if (chooseText) chooseText.addEventListener('click', startChat);
+  if (videoToText) videoToText.addEventListener('click', startChat);
+  if (chooseVideo) {
+    chooseVideo.addEventListener('click', () => {
+      if (videoNote) videoNote.hidden = false;
+      log('النظام', 'الفيديو قريبًا - الدردشة النصية متاحة الآن', 'system');
+    });
+  }
+
   el('confirm-age').addEventListener('click', () => {
     adult = true;
     localStorage.setItem('rc-adult', '1');
     ageGate.hidden = true;
     setState(state);
     log('النظام', 'تم تأكيد العمر: 18 أو أكثر', 'system');
+    if (window.__CHAT_STAGE__ === 'supabase' && !chatStarted) showModeChoice();
   });
   el('leave-age').addEventListener('click', () => {
     log('تنبيه', 'لازم يكون عمرك 18 سنة أو أكثر', 'error');
@@ -162,7 +192,9 @@
         key: window.__SUPABASE_KEY__,
       });
       wireSocket();
-      socket.start();
+      /* The visitor picks text or video first; only text queues for a partner. */
+      if (localStorage.getItem('rc-mode') === 'text') startChat();
+      else showModeChoice();
       return;
     }
 
