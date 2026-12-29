@@ -65,7 +65,9 @@
       if (channel) await client.removeChannel(channel);
       roomId = id;
       excerpt = [];
-      channel = client.channel('room:' + id, { config: { broadcast: { self: false } } });
+      channel = client.channel('room:' + id, {
+        config: { broadcast: { self: false, ack: true }, private: false },
+      });
       channel.on('broadcast', { event: 'message' }, function (payload) {
         var msg = payload.payload || {};
         excerpt.push({ from: 'stranger', text: String(msg.text || '').slice(0, 2000) });
@@ -78,7 +80,16 @@
       channel.on('broadcast', { event: 'leave' }, function () {
         onEvent('partner-left', {});
       });
-      await channel.subscribe();
+      var status = await new Promise(function (resolve) {
+        channel.subscribe(function (state, err) {
+          if (state === 'SUBSCRIBED' || state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') {
+            resolve({ state: state, error: err && err.message });
+          }
+        });
+      });
+      if (status.state !== 'SUBSCRIBED') {
+        onEvent('error', { code: 'CHANNEL_' + status.state, message: status.error || '' });
+      }
     }
 
     async function start() {

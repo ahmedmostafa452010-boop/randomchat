@@ -156,10 +156,24 @@
       partnerEl.textContent = 'الدردشة تفتح قريبًا';
       return;
     }
+    if (window.__CHAT_STAGE__ === 'supabase' && window.RandomEgySocketAdapter) {
+      socket = window.RandomEgySocketAdapter.create({
+        url: window.__SUPABASE_URL__,
+        key: window.__SUPABASE_KEY__,
+      });
+      wireSocket();
+      socket.start();
+      return;
+    }
+
     identity = await getIdentity();
     meEl.textContent = 'you: ' + identity.userId.slice(0, 8);
 
     socket = io(BACKEND || undefined, { auth: { token: identity.token }, transports: ['websocket', 'polling'] });
+    wireSocket();
+  }
+
+  function wireSocket() {
 
     socket.on('connect', () => log('system', 'connected', 'system'));
     socket.on('connect_error', (err) => {

@@ -184,20 +184,27 @@
 
     <script src="/config.js"></script>
     <script>
-      /* Load the Socket.IO client from whichever backend config.js names
-         (same origin when it is empty), then start the client. */
+      /* Load whichever transport the config names, then start the client.
+         supabase = no server, the browser talks to Supabase directly.
+         otherwise = Socket.IO from the backend in config.js (empty = same origin). */
       (function () {
-        var backend = (window.__CHAT_BACKEND__ || '').replace(/\/+$/, '');
-        function startApp() {
-          var app = document.createElement('script');
-          app.src = '/app.js?v=4';
-          document.body.appendChild(app);
+        var stage = window.__CHAT_STAGE__ || 'live';
+        function load(src, next) {
+          var el = document.createElement('script');
+          el.src = src;
+          el.onload = next;
+          el.onerror = next;
+          document.head.appendChild(el);
         }
-        var client = document.createElement('script');
-        client.src = (backend || '') + '/socket.io/socket.io.js';
-        client.onload = startApp;
-        client.onerror = startApp;
-        document.head.appendChild(client);
+        function startApp() { load('/app.js?v=8', function () {}); }
+        if (stage === 'supabase') {
+          load('/supabase-chat.js', function () {
+            load('/supabase-adapter.js', startApp);
+          });
+        } else {
+          var backend = (window.__CHAT_BACKEND__ || '').replace(/\/+$/, '');
+          load((backend || '') + '/socket.io/socket.io.js', startApp);
+        }
       })();
     </script>
   </body>
