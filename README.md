@@ -49,6 +49,23 @@ docker compose logs -f backend
 # open http://localhost
 ```
 
+## Safety
+
+An anonymous stranger chat needs guards before it goes public. These are in place and tested:
+
+- **18+ gate** - the client shows an age confirmation before the queue, and the server refuses
+  `chat:start` / `chat:next` without `{adult: true}` (`AGE_CONFIRMATION_REQUIRED`).
+- **Content filter** - every outgoing message is checked before delivery. Profanity, slurs,
+  sexual content and any mention of minors are refused with `MESSAGE_BLOCKED`; the message is
+  never delivered. Cheap obfuscations (`sh1t`, `@ss`) are normalised before matching.
+- **Report** - one tap ends the chat and stores the reason plus the last 10 messages of that
+  session. The excerpt and the report are deleted after `REPORT_RETENTION_HOURS` (24 by default).
+- **Block** - one tap ends the chat and the pair is never matched again while the block lasts.
+- **Rules page** - `/rules`, linked from the chat screen.
+- **Kill switch** - `POST /admin/kill {userId}` with `x-admin-token` ends any session instantly
+  and disconnects that user; works in both storage modes. `GET /admin/reports` and
+  `POST /admin/purge` are there for review and cleanup.
+
 ## Layout (fixed by the project specification)
 
 ```

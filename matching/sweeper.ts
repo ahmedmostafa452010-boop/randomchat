@@ -1,6 +1,7 @@
 import type { ChatServer } from '../websocket/gateway';
 import type { MatchingPort } from './port';
 import type { SessionStorePort } from '../database/repositories/types';
+import type { ModerationStorePort } from '../database/repositories/moderation';
 import type { Logger } from '../backend/logger';
 import { userRoom } from '../config/constants';
 
@@ -19,6 +20,7 @@ export class SessionSweeper {
     private readonly engine: MatchingPort,
     private readonly io: ChatServer,
     private readonly repo: SessionStorePort,
+    private readonly moderation: ModerationStorePort,
     private readonly logger: Logger,
     private readonly options: { intervalMs: number; onlineTtlMs: number },
   ) {}
@@ -56,6 +58,11 @@ export class SessionSweeper {
       }
 
       const pruned = await this.engine.pruneOnline(Date.now() - this.options.onlineTtlMs, 500);
+
+      // Retention: reports and blocks carry their own expiry (24h by default).
+      const purgedReports = await this.moderation.deleteExpired();
+      if (purgedReports > 0) this.logger.info({ purgedReports }, 'expired moderation records deleted');
+
       return { expired: expired.length, pruned };
     } catch (err) {
       this.logger.error({ err }, 'sweeper tick failed');

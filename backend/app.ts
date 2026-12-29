@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { timingSafeEqual } from 'node:crypto';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { env, corsOrigins } from '../config/env';
@@ -7,6 +8,10 @@ import type { Limits } from '../config/limits';
 import { APP_NAME, APP_VERSION } from '../config/constants';
 import type { MatchingPort } from '../matching/port';
 import type { SessionStorePort } from '../database/repositories/types';
+import type { ModerationStorePort } from '../database/repositories/moderation';
+import type { MessageBufferPort } from '../redis/message-buffer';
+import type { ChatServer } from '../websocket/gateway';
+import { userRoom } from '../config/constants';
 import type { RateLimiterPort } from '../redis/rate-limit';
 import { issueToken, newUserId } from '../websocket/auth';
 import { sessionRequestSchema } from '../websocket/validate';
@@ -17,11 +22,16 @@ export interface AppDeps {
   engine: MatchingPort;
   repo: SessionStorePort;
   limiter: RateLimiterPort;
+  moderation: ModerationStorePort;
+  buffer: MessageBufferPort;
   nodeId: string;
   startedAt: number;
   limits: Limits;
   mode: 'redis' | 'memory';
   checkDependencies: () => Promise<DependencyChecks>;
+  getIo: () => ChatServer | undefined;
+  /** Overrides ADMIN_TOKEN; tests use this. */
+  adminToken?: string;
 }
 
 function clientIp(req: Request): string {
@@ -130,6 +140,69 @@ export function createApp(deps: AppDeps): Express {
 
   app.get('/api/version', (_req, res) => {
     res.json({ service: APP_NAME, version: APP_VERSION, node: deps.nodeId, mode: deps.mode });
+  });
+
+  /**
+   * Moderation endpoints. Disabled unless ADMIN_TOKEN is set; the token is
+   * compared in constant time and never logged.
+   */
+  const adminToken = deps.adminToken ?? env.ADMIN_TOKEN;
+  const requireAdmin = (req: Request, res: Response): boolean => {
+    if (!adminToken) {
+      res.status(503).json({ error: 'ADMIN_DISABLED', message: 'set ADMIN_TOKEN to enable admin endpoints' });
+      return false;
+    }
+    const provided = req.header('x-admin-token') ?? '';
+    const a = Buffer.from(provided);
+    const b = Buffer.from(adminToken);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      res.status(401).json({ error: 'UNAUTHORIZED' });
+      return false;
+    }
+    return true;
+  };
+
+  /** Stops a user's session instantly, from the server side. */
+  app.post('/admin/kill', async (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const userId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
+    if (!userId) return res.status(400).json({ error: 'INVALID_PAYLOAD', message: 'userId is required' });
+
+    const session = await deps.engine.getSession(userId);
+    const io = deps.getIo();
+    if (!session) {
+      io?.in(userRoom(userId)).disconnectSockets(true);
+      return res.status(404).json({ error: 'NOT_FOUND', killed: userId });
+    }
+
+    const left = await deps.engine.leave(userId);
+    if (left.partnerId) {
+      io?.to(userRoom(left.partnerId)).emit('chat:partner:left', { reason: 'moderator', roomId: left.roomId });
+      await deps.repo.recordSessionEnded(left.roomId ?? '', 'moderator', 0);
+    }
+    if (left.roomId) await deps.buffer.clear(left.roomId);
+    io?.in(userRoom(userId)).disconnectSockets(true);
+    logger.warn({ userId, partnerId: left.partnerId, roomId: left.roomId }, 'admin kill switch used');
+    return res.json({ ok: true, killed: userId, partnerId: left.partnerId ?? null, roomId: left.roomId ?? null });
+  });
+
+  app.get('/admin/reports', async (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const limit = Math.min(Number(req.query.limit ?? 50) || 50, 200);
+    const reports = await deps.moderation.listReports(limit);
+    return res.json({ count: reports.length, reports });
+  });
+
+  app.post('/admin/purge', async (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const removed = await deps.moderation.deleteExpired();
+    return res.json({ ok: true, removed });
+  });
+
+  app.get('/rules', (req: Request, res: Response) => {
+    const dir = staticDir();
+    if (!dir) return res.status(404).json({ error: 'NOT_FOUND' });
+    return res.sendFile(join(dir, 'rules.html'));
   });
 
   if (env.SERVE_STATIC) {

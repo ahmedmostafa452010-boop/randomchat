@@ -4,6 +4,8 @@ import type { RedisClient } from '../redis/client';
 import type { MatchingPort } from '../matching/port';
 import type { RateLimiterPort, ConnectionCounterPort } from '../redis/rate-limit';
 import type { SessionStorePort } from '../database/repositories/types';
+import type { ModerationStorePort } from '../database/repositories/moderation';
+import type { MessageBufferPort } from '../redis/message-buffer';
 import { userRoom } from '../config/constants';
 import { env } from '../config/env';
 import type { Limits } from '../config/limits';
@@ -19,6 +21,8 @@ export interface GatewayDeps {
   limiter: RateLimiterPort;
   connections: ConnectionCounterPort;
   repo: SessionStorePort;
+  moderation: ModerationStorePort;
+  buffer: MessageBufferPort;
   nodeId: string;
   /** Present only in redis mode: the adapter that links several instances. */
   pubClient?: RedisClient;
@@ -27,6 +31,8 @@ export interface GatewayDeps {
   limits: Limits;
   mode: 'redis' | 'memory';
   graceMs: number;
+  retentionHours: number;
+  excerptMessages: number;
 }
 
 const clientIp = (handshakeAddress: string | undefined, headers: Record<string, unknown>): string => {

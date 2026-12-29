@@ -93,3 +93,35 @@ input[type="text"] {
 
 .muted { color: var(--muted); font-size: 13px; }
 footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.safety { justify-content: flex-start; }
+button.danger { background: #7a1f1f; }
+button.ghost { background: #232936; }
+select { background: #10131a; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+a { color: var(--accent); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 12, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 10;
+}
+.overlay[hidden] { display: none; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  max-width: 520px;
+  display: grid;
+  gap: 12px;
+}
+.card h2 { margin: 0; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.rules h2 { font-size: 16px; margin: 18px 0 6px; }
+.rules ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.rules li { margin: 4px 0; }
+.rules p { color: var(--muted); }

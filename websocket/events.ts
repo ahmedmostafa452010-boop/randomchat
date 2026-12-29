@@ -12,12 +12,16 @@ export interface AckPayload {
 
 export type AckFn = (response: AckPayload) => void;
 
+export type ReportReasonWire = 'sexual_content' | 'harassment' | 'minor_safety' | 'spam' | 'other';
+
 export interface ClientToServerEvents {
-  'chat:start': (payload: unknown, ack?: AckFn) => void;
-  'chat:next': (payload: unknown, ack?: AckFn) => void;
+  'chat:start': (payload: { adult?: boolean }, ack?: AckFn) => void;
+  'chat:next': (payload: { adult?: boolean }, ack?: AckFn) => void;
   'chat:disconnect': (payload: unknown, ack?: AckFn) => void;
   'chat:message': (payload: { text?: string; clientId?: string }, ack?: AckFn) => void;
   'chat:typing': (payload: { typing?: boolean }) => void;
+  'chat:report': (payload: { reason?: ReportReasonWire; note?: string }, ack?: AckFn) => void;
+  'chat:block': (payload: unknown, ack?: AckFn) => void;
 }
 
 export interface ServerToClientEvents {
@@ -39,6 +43,8 @@ export interface ServerToClientEvents {
   'chat:partner:left': (payload: { reason: string; roomId?: string }) => void;
   'chat:partner:reconnecting': (payload: { graceMs: number }) => void;
   'chat:partner:back': (payload: { roomId?: string }) => void;
+  'chat:report:received': (payload: { reportId: string }) => void;
+  'chat:blocked': (payload: { roomId?: string }) => void;
   'chat:error': (payload: {
     code: string;
     message?: string;

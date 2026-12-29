@@ -72,6 +72,22 @@ All limits live in `config/limits.ts` (values from `.env`):
 
 In redis mode the buckets are Redis keys, so the limits hold across instances.
 
+## Safety layer
+
+- The 18+ confirmation is part of the `chat:start` / `chat:next` payload, so a client that
+  skips the screen is still refused by the server.
+- Every outgoing message passes `websocket/content-filter.ts` before delivery. A refused
+  message returns `MESSAGE_BLOCKED` to the sender and never reaches the partner.
+- Delivered messages are appended to a per-room buffer (`redis/message-buffer.ts`) that expires
+  after `BUFFER_TTL_SECONDS` (24h) and holds at most 20 entries. A report copies the last
+  `REPORT_EXCERPT_MESSAGES` into the report row; the report row itself carries `expires_at`
+  and is deleted by the sweeper once it passes.
+- Blocks live in their own table (or in memory) with the same expiry, and the matcher checks
+  `isBlocked()` before announcing a pair: a blocked pair is dropped and the waiting side is put
+  back in the queue.
+- `POST /admin/kill` calls the same `leave()` the clients use, so it behaves identically in the
+  Redis and memory modes, then disconnects the user's sockets.
+
 ## Privacy
 
 - Conversations are not stored. Only session metadata is written to PostgreSQL:

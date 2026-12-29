@@ -52,6 +52,8 @@ with `connect_error` message `INVALID_TOKEN`; IP limits produce
 | `chat:disconnect` | `{}` | `{ok, status}` |
 | `chat:message` | `{text, clientId?}` | `{ok, id, at}` or `{ok:false, code}` |
 | `chat:typing` | `{typing: boolean}` | none |
+| `chat:report` | `{reason: 'sexual_content'\|'harassment'\|'minor_safety'\|'spam'\|'other', note?}` | `{ok, id}` |
+| `chat:block` | `{}` | `{ok}` |
 
 ### Server -> client
 
@@ -67,7 +69,23 @@ with `connect_error` message `INVALID_TOKEN`; IP limits produce
 | `chat:partner:reconnecting` | `{graceMs}` |
 | `chat:partner:back` | `{roomId?}` |
 | `chat:disconnected` | `{}` |
+| `chat:report:received` | `{reportId}` |
+| `chat:blocked` | `{roomId?}` |
 | `chat:error` | `{code, message?, retryAfterMs?, partnerId?, roomId?}` |
 
 Error codes: `INVALID_PAYLOAD`, `INVALID_TOKEN`, `RATE_LIMITED`,
-`TOO_MANY_CONNECTIONS`, `NOT_CONNECTED`, `ALREADY_CHATTING`, `INTERNAL`.
+`TOO_MANY_CONNECTIONS`, `NOT_CONNECTED`, `ALREADY_CHATTING`, `MESSAGE_BLOCKED`,
+`AGE_CONFIRMATION_REQUIRED`, `INTERNAL`.
+
+`chat:start` and `chat:next` require `{adult: true}`: the server refuses to queue a client
+that has not confirmed it is 18 or older.
+
+## Admin (moderation)
+
+All admin routes need the `x-admin-token` header matching `ADMIN_TOKEN`; without it they answer
+`401`, and with `ADMIN_TOKEN` unset they answer `503`.
+
+- `POST /admin/kill` `{userId}` - ends that user's session instantly, notifies the partner
+  (`chat:partner:left` reason `moderator`) and disconnects the user's sockets.
+- `GET /admin/reports?limit=50` - recent reports with their message excerpts.
+- `POST /admin/purge` - deletes expired reports and blocks now (the sweeper also does this).

@@ -3,11 +3,14 @@ import type { ChatServer } from './gateway';
 import type { MatchingPort } from '../matching/port';
 import type { RateLimiterPort, ConnectionCounterPort } from '../redis/rate-limit';
 import type { SessionStorePort } from '../database/repositories/types';
+import type { ModerationStorePort, ReportReason } from '../database/repositories/moderation';
+import type { MessageBufferPort } from '../redis/message-buffer';
 import type { ChatSocket } from './socket';
-import { userRoom } from '../config/constants';
-import { env } from '../config/env';
 import type { Limits } from '../config/limits';
+import { REPORT_REASONS } from '../database/repositories/moderation';
+import { userRoom } from '../config/constants';
 import { logger } from '../backend/logger';
+import { checkMessage, filterMessage } from './content-filter';
 import { firstIssue, messageSchema, sanitizeText, typingSchema } from './validate';
 import type { AckFn } from './events';
 
@@ -16,23 +19,27 @@ export interface HandlerDeps {
   limiter: RateLimiterPort;
   connections: ConnectionCounterPort;
   repo: SessionStorePort;
+  moderation: ModerationStorePort;
+  buffer: MessageBufferPort;
   nodeId: string;
   limits: Limits;
   graceMs: number;
+  retentionHours: number;
+  excerptMessages: number;
 }
 
-type GuardScope = 'action' | 'message' | 'typing';
+type GuardScope = 'action' | 'message' | 'typing' | 'report';
 
 export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: HandlerDeps): void {
-  const { engine, limiter, connections, repo } = deps;
+  const { engine, limiter, connections, repo, moderation, buffer } = deps;
   const userId = socket.data.userId;
+
+  const ready = (): Promise<void> => socket.data.ready ?? Promise.resolve();
 
   /** Fire-and-forget work (presence, counters): never let it reject unhandled. */
   const bg = (work: Promise<unknown>, what: string): void => {
     void work.catch((err) => logger.debug({ err, what }, 'background task failed'));
   };
-
-  const ready = (): Promise<void> => socket.data.ready ?? Promise.resolve();
 
   const fail = (code: string, message?: string, extra: Record<string, unknown> = {}): void => {
     socket.emit('chat:error', { code, message, ...extra });
@@ -44,7 +51,9 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
         ? { capacity: deps.limits.msgRateBurst, refillPerSec: deps.limits.msgRatePerSec }
         : scope === 'typing'
           ? { capacity: 10, refillPerSec: 2 }
-          : { capacity: deps.limits.actionRateBurst, refillPerSec: deps.limits.actionRatePerMin / 60 };
+          : scope === 'report'
+            ? { capacity: 5, refillPerSec: 5 / 60 }
+            : { capacity: deps.limits.actionRateBurst, refillPerSec: deps.limits.actionRatePerMin / 60 };
 
     const result = await limiter.consume(scope, userId, { ...limits, cost });
     if (!result.allowed) {
@@ -67,13 +76,29 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
 
   /**
    * Enqueues this user. A queued partner can die between queueing and matching,
-   * so a match is only announced once the partner's socket is confirmed present.
+   * so a match is only announced once the partner's socket is confirmed present
+   * and the pair is not blocked.
    */
   const startMatching = async (): Promise<{ status: string; partnerId?: string; roomId?: string }> => {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const outcome = await engine.enqueue(userId, socket.id);
       if (outcome.status !== 'matched' || !outcome.partnerId || !outcome.roomId) {
         return outcome;
+      }
+
+      if (await moderation.isBlocked(userId, outcome.partnerId)) {
+        // The pair is blocked: drop it and put the other side back in the queue,
+        // so a waiting stranger is not left stranded by a match they never saw.
+        const partnerSession = await engine.getSession(outcome.partnerId);
+        await engine.leave(userId);
+        if (partnerSession?.socketId) {
+          await engine.enqueue(outcome.partnerId, partnerSession.socketId);
+          io.to(userRoom(outcome.partnerId)).emit('queue:waiting', {
+            position: Math.max(0, await engine.queuePosition(outcome.partnerId)),
+            since: Date.now(),
+          });
+        }
+        continue;
       }
 
       // Ask the cluster whether the partner still has a live socket. A slow or
@@ -88,7 +113,6 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
         return outcome;
       }
 
-      // Partner's socket died between queueing and matching: drop the pairing and try again.
       logger.warn({ userId, partnerId: outcome.partnerId }, 'matched with a disconnected partner, retrying');
       await engine.leave(userId);
     }
@@ -97,6 +121,10 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
     await engine.leave(userId);
     const queued = await engine.enqueue(userId, socket.id);
     if (queued.status === 'matched' && queued.partnerId && queued.roomId) {
+      if (await moderation.isBlocked(userId, queued.partnerId)) {
+        await engine.leave(userId);
+        return { status: 'queued' };
+      }
       await announceMatch(queued.partnerId, queued.roomId);
       return queued;
     }
@@ -113,9 +141,21 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
     return left.partnerId;
   };
 
-  socket.on('chat:start', async (_payload, ack?: AckFn) => {
+  /** The 18+ confirmation travels with every request to enter the queue. */
+  const adultConfirmed = (payload: unknown): boolean =>
+    typeof payload === 'object' && payload !== null && (payload as { adult?: unknown }).adult === true;
+
+  const requireAdult = (payload: unknown, ack?: AckFn): boolean => {
+    if (adultConfirmed(payload)) return true;
+    fail('AGE_CONFIRMATION_REQUIRED', 'Confirm that you are 18 or older before starting a chat');
+    ack?.({ ok: false, code: 'AGE_CONFIRMATION_REQUIRED' });
+    return false;
+  };
+
+  socket.on('chat:start', async (payload, ack?: AckFn) => {
     try {
       await ready();
+      if (!requireAdult(payload, ack)) return;
       if (!(await guard('action'))) return ack?.({ ok: false, code: 'RATE_LIMITED' });
       bg(engine.touch(userId), 'touch presence');
 
@@ -142,9 +182,10 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
     }
   });
 
-  socket.on('chat:next', async (_payload, ack?: AckFn) => {
+  socket.on('chat:next', async (payload, ack?: AckFn) => {
     try {
       await ready();
+      if (!requireAdult(payload, ack)) return;
       if (!(await guard('action'))) return ack?.({ ok: false, code: 'RATE_LIMITED' });
       bg(engine.touch(userId), 'touch presence');
 
@@ -191,6 +232,13 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
         return ack?.({ ok: false, code: 'INVALID_PAYLOAD' });
       }
 
+      // Safety net: refuse rather than deliver.
+      const verdict = checkMessage(text);
+      if (!verdict.allowed && verdict.reason) {
+        fail('MESSAGE_BLOCKED', filterMessage(verdict.reason));
+        return ack?.({ ok: false, code: 'MESSAGE_BLOCKED' });
+      }
+
       if (!(await guard('message'))) return ack?.({ ok: false, code: 'RATE_LIMITED' });
 
       const session = await engine.getSession(userId);
@@ -202,6 +250,7 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
       const id = randomUUID();
       const at = Date.now();
       io.to(userRoom(session.partnerId)).emit('chat:message', { id, text, at, from: 'stranger' });
+      bg(buffer.append(session.roomId, { from: userId, text, at }), 'message buffer');
       bg(engine.incrementMessageCount(session.roomId), 'message counter');
       bg(engine.touch(userId), 'touch presence');
 
@@ -225,6 +274,68 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
       io.to(userRoom(session.partnerId)).emit('chat:typing', { typing: parsed.data.typing });
     } catch (err) {
       logger.debug({ err, userId }, 'chat:typing failed');
+    }
+  });
+
+  socket.on('chat:report', async (payload, ack?: AckFn) => {
+    try {
+      await ready();
+      if (!(await guard('report'))) return ack?.({ ok: false, code: 'RATE_LIMITED' });
+
+      const reason = (payload?.reason ?? 'other') as ReportReason;
+      if (!REPORT_REASONS.includes(reason)) {
+        fail('INVALID_PAYLOAD', 'unknown report reason');
+        return ack?.({ ok: false, code: 'INVALID_PAYLOAD' });
+      }
+      const note = typeof payload?.note === 'string' ? payload.note.slice(0, 200) : undefined;
+
+      const session = await engine.getSession(userId);
+      if (!session || session.state !== 'chatting' || !session.partnerId) {
+        fail('NOT_CONNECTED', 'You are not in a chat');
+        return ack?.({ ok: false, code: 'NOT_CONNECTED' });
+      }
+
+      const excerpt = deps.excerptMessages > 0 ? await buffer.recent(session.roomId, deps.excerptMessages) : [];
+      const reportId = await moderation.recordReport({
+        roomId: session.roomId,
+        reporterId: userId,
+        reportedId: session.partnerId,
+        reason,
+        note,
+        excerpt,
+        retentionHours: deps.retentionHours,
+      });
+
+      logger.warn({ userId, reportedId: session.partnerId, roomId: session.roomId, reason }, 'user report');
+
+      // Reporting ends the conversation for the reporter.
+      await endCurrentChat('reported');
+      socket.emit('chat:report:received', { reportId });
+      return ack?.({ ok: true, id: reportId });
+    } catch (err) {
+      logger.error({ err, userId }, 'chat:report failed');
+      fail('INTERNAL');
+      return ack?.({ ok: false, code: 'INTERNAL' });
+    }
+  });
+
+  socket.on('chat:block', async (_payload, ack?: AckFn) => {
+    try {
+      await ready();
+      if (!(await guard('report'))) return ack?.({ ok: false, code: 'RATE_LIMITED' });
+
+      const session = await engine.getSession(userId);
+      if (session?.partnerId) {
+        await moderation.recordBlock(userId, session.partnerId, deps.retentionHours);
+      }
+      const roomId = session?.roomId;
+      await endCurrentChat('blocked');
+      socket.emit('chat:blocked', { roomId });
+      return ack?.({ ok: true, status: 'blocked' });
+    } catch (err) {
+      logger.error({ err, userId }, 'chat:block failed');
+      fail('INTERNAL');
+      return ack?.({ ok: false, code: 'INTERNAL' });
     }
   });
 

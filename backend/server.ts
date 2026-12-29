@@ -8,6 +8,8 @@ import { logger } from './logger';
 import type { RedisClient } from '../redis/client';
 import type { MatchingPort } from '../matching/port';
 import type { SessionStorePort } from '../database/repositories/types';
+import type { ModerationStorePort } from '../database/repositories/moderation';
+import type { MessageBufferPort } from '../redis/message-buffer';
 import type { RateLimiterPort, ConnectionCounterPort } from '../redis/rate-limit';
 import { SessionSweeper } from '../matching/sweeper';
 import { createGateway, type ChatServer } from '../websocket/gateway';
@@ -37,6 +39,7 @@ export interface ServerOptions {
   graceMs?: number;
   limits?: Partial<Limits>;
   mode?: StorageMode;
+  adminToken?: string;
   /** false = leave shared clients open (a second server in the same process). */
   closeSharedClients?: boolean;
 }
@@ -60,6 +63,8 @@ export async function buildServer(options: ServerOptions = {}): Promise<RunningS
 
   let engine: MatchingPort;
   let repo: SessionStorePort;
+  let moderation: ModerationStorePort;
+  let buffer: MessageBufferPort;
   let limiter: RateLimiterPort;
   let connections: ConnectionCounterPort;
   let pubClient: RedisClient | undefined;
@@ -82,11 +87,15 @@ export async function buildServer(options: ServerOptions = {}): Promise<RunningS
     }
 
     const { SessionRepository } = await import('../database/repositories/sessions');
+    const { PostgresModerationStore } = await import('../database/repositories/moderation-postgres');
     const { MatchingEngine } = await import('../matching/engine');
     const { RateLimiter, ConnectionCounter } = await import('../redis/rate-limit');
+    const { RedisMessageBuffer } = await import('../redis/message-buffer');
     const { checkDatabase } = await import('../database/pool');
 
     repo = new SessionRepository();
+    moderation = new PostgresModerationStore();
+    buffer = new RedisMessageBuffer(pair.client, env.REDIS_KEY_PREFIX, env.BUFFER_TTL_SECONDS);
     engine = new MatchingEngine(pair.client, nodeId, engineOptions);
     limiter = new RateLimiter(pair.client);
     connections = new ConnectionCounter(pair.client);
@@ -108,25 +117,36 @@ export async function buildServer(options: ServerOptions = {}): Promise<RunningS
   } else {
     const { MemoryMatchingEngine } = await import('../matching/memory-engine');
     const { MemorySessionRepository } = await import('../database/repositories/memory-sessions');
+    const { MemoryModerationStore } = await import('../database/repositories/moderation');
+    const { MemoryMessageBuffer } = await import('../redis/message-buffer');
     const { MemoryRateLimiter, MemoryConnectionCounter } = await import('../redis/memory-rate-limit');
 
     engine = new MemoryMatchingEngine(nodeId, engineOptions);
     repo = new MemorySessionRepository();
+    moderation = new MemoryModerationStore();
+    buffer = new MemoryMessageBuffer(env.BUFFER_TTL_SECONDS);
     limiter = new MemoryRateLimiter();
     connections = new MemoryConnectionCounter();
     checkDependencies = async () => ({ memory: { ok: true, latencyMs: 0 } });
     logger.warn('storage mode "memory": single instance only, state is lost on restart');
   }
 
+  // The admin kill switch needs the socket server, which is created below.
+  let ioRef: ChatServer | undefined;
+
   const app = createApp({
     engine,
     repo,
     limiter,
+    moderation,
+    buffer,
     nodeId,
     startedAt,
     limits,
     mode,
     checkDependencies,
+    getIo: () => ioRef,
+    adminToken: options.adminToken ?? env.ADMIN_TOKEN,
   });
 
   const httpServer = createHttpServer(app);
@@ -140,12 +160,17 @@ export async function buildServer(options: ServerOptions = {}): Promise<RunningS
     pubClient,
     subClient,
     corsOrigins: env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean),
+    moderation,
+    buffer,
     limits,
     mode,
     graceMs: engineOptions.graceMs,
+    retentionHours: env.REPORT_RETENTION_HOURS,
+    excerptMessages: env.REPORT_EXCERPT_MESSAGES,
   });
+  ioRef = io;
 
-  const sweeper = new SessionSweeper(engine, io, repo, logger, {
+  const sweeper = new SessionSweeper(engine, io, repo, moderation, logger, {
     intervalMs: options.sweepIntervalMs ?? env.SWEEP_INTERVAL_MS,
     onlineTtlMs: env.ONLINE_TTL_MS,
   });

@@ -39,6 +39,12 @@ const schema = z.object({
   MAX_CONNECTIONS_PER_IP: z.coerce.number().int().min(1).default(10),
   CONNECT_RATE_PER_MIN: z.coerce.number().int().min(1).default(30),
 
+  /** Enables the server-side admin endpoints (kill a session, list reports). Unset = disabled. */
+  ADMIN_TOKEN: z.string().min(16).optional(),
+  REPORT_RETENTION_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+  REPORT_EXCERPT_MESSAGES: z.coerce.number().int().min(0).max(20).default(10),
+  BUFFER_TTL_SECONDS: z.coerce.number().int().min(60).default(86400),
+
   TRUST_PROXY: boolean.default('1'),
   CORS_ORIGIN: z.string().default('*'),
 });

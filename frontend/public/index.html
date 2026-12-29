@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Random chat - test client</title>
+    <title>Random chat</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
@@ -27,11 +27,41 @@
         <button id="send" type="submit" disabled>Send</button>
       </form>
 
+      <section class="row safety">
+        <button id="report" class="ghost" disabled>Report</button>
+        <button id="block" class="ghost danger" disabled>Block</button>
+        <select id="reason" class="muted" aria-label="Report reason">
+          <option value="harassment">Harassment</option>
+          <option value="sexual_content">Sexual content</option>
+          <option value="minor_safety">Minor safety</option>
+          <option value="spam">Spam</option>
+          <option value="other">Other</option>
+        </select>
+      </section>
+
       <footer class="muted">
         <span id="stats">-</span>
+        <a href="/rules" target="_blank" rel="noopener">Rules · 18+ only</a>
         <span id="me"></span>
       </footer>
     </main>
+
+    <div id="agegate" class="overlay" hidden>
+      <div class="card">
+        <h2>This is an 18+ space</h2>
+        <p>
+          You are about to chat with strangers. Adults only: you must be 18 or older.
+          Sexual content involving minors, harassment and illegal content are not allowed and get you removed.
+          Chats are not stored, except the last few messages of a session that gets reported.
+        </p>
+        <p><a href="/rules" target="_blank" rel="noopener">Read the rules</a></p>
+        <div class="row">
+          <button id="confirm-age">I am 18 or older</button>
+          <button id="leave-age" class="ghost">Leave</button>
+        </div>
+      </div>
+    </div>
+
     <script src="/socket.io/socket.io.js"></script>
     <script src="/app.js"></script>
   </body>

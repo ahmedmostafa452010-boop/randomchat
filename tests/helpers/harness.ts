@@ -30,6 +30,8 @@ export async function resetState(): Promise<void> {
   }
   await pool.query('truncate table chat_sessions restart identity cascade');
   await pool.query('truncate table users cascade');
+  // Moderation tables exist once 002_moderation has run.
+  await pool.query('truncate table reports, blocks').catch(() => undefined);
 }
 
 /**
@@ -133,6 +135,8 @@ export class Client {
       'chat:partner:back',
       'chat:error',
       'chat:disconnected',
+      'chat:report:received',
+      'chat:blocked',
     ];
     for (const name of names) {
       socket.on(name, (data: unknown) => client.push({ name, data: data as any }));
@@ -152,6 +156,11 @@ export class Client {
       }
     }
     this.waiters = stillWaiting;
+  }
+
+  /** Forgets buffered events so a later assertion only sees what comes next. */
+  clearEvents(): void {
+    this.events.length = 0;
   }
 
   /** Waits for an event, including one that already arrived. */
@@ -202,11 +211,24 @@ export class Client {
   }
 
   async start(): Promise<any> {
+    return this.emitWithAck('chat:start', { adult: true });
+  }
+
+  /** Starts without the 18+ confirmation (should be refused). */
+  async startWithoutAge(): Promise<any> {
     return this.emitWithAck('chat:start', {});
   }
 
   async next(): Promise<any> {
-    return this.emitWithAck('chat:next', {});
+    return this.emitWithAck('chat:next', { adult: true });
+  }
+
+  async report(reason: string, note?: string): Promise<any> {
+    return this.emitWithAck('chat:report', { reason, note });
+  }
+
+  async block(): Promise<any> {
+    return this.emitWithAck('chat:block', {});
   }
 
   async disconnectChat(): Promise<any> {
