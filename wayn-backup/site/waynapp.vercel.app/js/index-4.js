@@ -1,0 +1,1 @@
+var fm=document.getElementById("footmap");if(fm){fm.addEventListener("click",function(e){e.preventDefault();document.getElementById("mapbtn").click();});}

@@ -1,68 +1,204 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Random chat</title>
-    <link rel="stylesheet" href="/style.css" />
+    <title>Random EGY — دردشة عشوائية آمنة</title>
+    <meta name="description" content="Random EGY — دردشة نصية عشوائية آمنة مع أشخاص جدد. بدون حساب." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css?v=4" />
   </head>
   <body>
-    <main>
-      <header>
-        <h1>Random chat</h1>
-        <span id="status" class="pill">offline</span>
-      </header>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
 
-      <section class="row">
-        <button id="start" disabled>Start</button>
-        <button id="next" disabled>Next</button>
-        <button id="disconnect" disabled>Disconnect</button>
-        <span id="partner" class="muted">no partner</span>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="13" height="12" rx="3.5" stroke="url(#bg1)" stroke-width="1.8"/><path d="M15.5 11.2 21 8.4v7.2l-5.5-2.8" stroke="url(#bg1)" stroke-width="1.8" stroke-linejoin="round"/><defs><linearGradient id="bg1" x1="2" y1="6" x2="21" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Random EGY</strong>
+          <small>دردشة فيديو عشوائية</small>
+        </span>
+      </a>
+
+      <nav class="mainnav" aria-label="التنقل">
+        <a class="nav-item active" href="/"><span aria-hidden="true">⌂</span> الرئيسية</a>
+        <a class="nav-item" href="#features"><span aria-hidden="true">▦</span> المميزات</a>
+        <a class="nav-item" href="/rules"><span aria-hidden="true">⛨</span> الخصوصية</a>
+        <a class="nav-item" href="/rules"><span aria-hidden="true">?</span> كيف يعمل؟</a>
+        <a class="nav-item" href="#settings"><span aria-hidden="true">⚙</span> الإعدادات</a>
+      </nav>
+
+      <button class="lang" type="button" aria-label="اللغة">
+        <span aria-hidden="true">🌐</span> العربية <span aria-hidden="true">⌄</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage">
+        <article class="panel" id="panel-you">
+          <div class="panel-top">
+            <span class="live" id="live-you"><i></i> غير متصل</span>
+            <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير">⤢</button>
+          </div>
+          <div class="panel-body">
+            <div class="soon">
+              <span class="soon-badge">قريبًا</span>
+              <p class="soon-title">الفيديو قريبًا</p>
+              <p class="soon-note">الدردشة النصية تعمل الآن</p>
+            </div>
+          </div>
+          <div class="panel-controls">
+            <button class="ctl" type="button" disabled title="الميكروفون قريبًا" aria-label="ميكروفون">🎙</button>
+            <button class="ctl" type="button" disabled title="الكاميرا قريبًا" aria-label="كاميرا">🎥</button>
+            <span class="spacer"></span>
+            <button class="ctl warn" id="report" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
+            <button class="ctl danger" id="block" type="button" disabled title="حجب" aria-label="حجب">✕</button>
+          </div>
+        </article>
+
+        <article class="panel" id="panel-stranger">
+          <div class="panel-top">
+            <span class="live" id="live-stranger"><i></i> غير متصل</span>
+            <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير">⤢</button>
+          </div>
+          <div class="panel-body">
+            <div class="soon">
+              <span class="soon-badge">قريبًا</span>
+              <p class="soon-title">فيديو الشخص الآخر</p>
+              <p class="soon-note">تكلّم معه بالنص الآن</p>
+            </div>
+          </div>
+          <div class="panel-controls">
+            <button class="ctl" type="button" disabled title="الميكروفون قريبًا" aria-label="ميكروفون">🎙</button>
+            <button class="ctl" type="button" disabled title="الكاميرا قريبًا" aria-label="كاميرا">🎥</button>
+            <span class="spacer"></span>
+            <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
+            <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب">✕</button>
+          </div>
+        </article>
+
+        <aside class="chatcard">
+          <div class="chatcard-head">
+            <span class="chatcard-icon" aria-hidden="true">👥</span>
+            <div class="chatcard-title">
+              <strong>أنت الآن تتحدث مع شخص عشوائي</strong>
+            </div>
+            <span class="shuffle" aria-hidden="true">⇄</span>
+          </div>
+          <p class="chatcard-sub"><span aria-hidden="true">🛡</span> استمتع بالدردشة ولا تشارك معلوماتك الشخصية</p>
+
+          <div class="chat-area">
+            <div class="chat-empty" id="chat-empty">
+              <div class="bubbles" aria-hidden="true"><span></span><span></span></div>
+              <p>ابدأ المحادثة الآن</p>
+              <span class="down-arrow" aria-hidden="true">↓</span>
+            </div>
+            <div class="log" id="log" aria-live="polite"></div>
+          </div>
+
+          <div class="statusline">
+            <span class="pill" id="status">offline</span>
+            <span class="muted" id="partner">لا يوجد شخص بعد</span>
+            <span class="spacer"></span>
+            <button class="mini" id="start" type="button" disabled>ابدأ</button>
+            <button class="mini" id="disconnect" type="button" disabled>إنهاء</button>
+          </div>
+
+          <form class="composer" id="composer">
+            <button class="emoji" type="button" aria-label="إيموجي" disabled>☺</button>
+            <input id="text" type="text" maxlength="2000" placeholder="اكتب رسالتك هنا ..." autocomplete="off" disabled />
+            <button class="send" id="send" type="submit" disabled aria-label="إرسال">➤</button>
+          </form>
+
+          <select id="reason" class="reason" aria-label="سبب الإبلاغ">
+            <option value="harassment">مضايقة</option>
+            <option value="sexual_content">محتوى جنسي</option>
+            <option value="minor_safety">خطر على قاصر</option>
+            <option value="spam">سبام</option>
+            <option value="other">أخرى</option>
+          </select>
+        </aside>
       </section>
 
-      <section id="log" class="log" aria-live="polite"></section>
+      <section class="controls-row">
+        <div class="next-block">
+          <button class="next-btn" id="next" type="button" disabled>
+            <span class="next-icon" aria-hidden="true">⇄</span>
+            <span class="next-text">
+              <strong>شخص آخر</strong>
+              <small id="next-sub">البحث عن شخص جديد...</small>
+            </span>
+          </button>
+        </div>
 
-      <form id="composer" class="row">
-        <input id="text" type="text" maxlength="2000" placeholder="Type a message" autocomplete="off" disabled />
-        <button id="send" type="submit" disabled>Send</button>
-      </form>
-
-      <section class="row safety">
-        <button id="report" class="ghost" disabled>Report</button>
-        <button id="block" class="ghost danger" disabled>Block</button>
-        <select id="reason" class="muted" aria-label="Report reason">
-          <option value="harassment">Harassment</option>
-          <option value="sexual_content">Sexual content</option>
-          <option value="minor_safety">Minor safety</option>
-          <option value="spam">Spam</option>
-          <option value="other">Other</option>
-        </select>
+        <div class="textonly-card">
+          <span class="textonly-icon" aria-hidden="true">💬</span>
+          <div class="textonly-text">
+            <strong>شات نصي فقط</strong>
+            <small id="textonly-sub">بدون فيديو</small>
+          </div>
+          <button class="switch on" id="textonly" type="button" role="switch" aria-checked="true" aria-label="شات نصي فقط">
+            <span></span>
+          </button>
+        </div>
+        <div class="features" id="features">
+          <article class="feature"><span class="f-icon bolt" aria-hidden="true">⚡</span><strong>اتصال سريع</strong></article>
+          <article class="feature"><span class="f-icon shield" aria-hidden="true">🛡</span><strong>آمن ومجهول</strong></article>
+          <article class="feature"><span class="f-icon globe" aria-hidden="true">🌐</span><strong>متاح في كل مكان</strong></article>
+          <article class="feature"><span class="f-icon people" aria-hidden="true">👥</span><strong>ملايين المستخدمين</strong></article>
+        </div>
       </section>
-
-      <footer class="muted">
-        <span id="stats">-</span>
-        <a href="/rules" target="_blank" rel="noopener">Rules · 18+ only</a>
-        <span id="me"></span>
-      </footer>
     </main>
 
+    <footer class="footer" id="settings">
+      <div class="foot-left"><span aria-hidden="true">💜</span> Random EGY © 2026 <span class="sep">|</span> دردشة عشوائية آمنة وممتعة</div>
+      <div class="foot-right">
+        <span class="muted" id="stats">-</span>
+        <span class="muted" id="me"></span>
+        <span>تابعنا على:</span>
+        <span class="socials" aria-hidden="true">🎧 ▶ ✕</span>
+        <a class="rules-link" href="/rules">القواعد · 18+</a>
+      </div>
+    </footer>
+
     <div id="agegate" class="overlay" hidden>
-      <div class="card">
-        <h2>This is an 18+ space</h2>
+      <div class="agecard">
+        <h2>هذه مساحة 18+</h2>
         <p>
-          You are about to chat with strangers. Adults only: you must be 18 or older.
-          Sexual content involving minors, harassment and illegal content are not allowed and get you removed.
-          Chats are not stored, except the last few messages of a session that gets reported.
+          أنت على وشك الدردشة مع غرباء. للبالغين فقط: يجب أن يكون عمرك 18 عامًا أو أكثر.
+          المحتوى الجنسي الذي يشمل قاصرين، والمضايقة، والمحتوى غير القانوني ممنوعة وتؤدي إلى الطرد.
+          المحادثات لا تُخزَّن، باستثناء آخر رسائل الجلسة التي يتم الإبلاغ عنها.
         </p>
-        <p><a href="/rules" target="_blank" rel="noopener">Read the rules</a></p>
-        <div class="row">
-          <button id="confirm-age">I am 18 or older</button>
-          <button id="leave-age" class="ghost">Leave</button>
+        <p><a href="/rules" target="_blank" rel="noopener">اقرأ القواعد</a></p>
+        <div class="agerow">
+          <button id="confirm-age" type="button">عمري 18 عامًا أو أكثر</button>
+          <button id="leave-age" class="ghost" type="button">مغادرة</button>
         </div>
       </div>
     </div>
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="/app.js"></script>
+    <script src="/config.js"></script>
+    <script>
+      /* Load the Socket.IO client from whichever backend config.js names
+         (same origin when it is empty), then start the client. */
+      (function () {
+        var backend = (window.__CHAT_BACKEND__ || '').replace(/\/+$/, '');
+        function startApp() {
+          var app = document.createElement('script');
+          app.src = '/app.js?v=4';
+          document.body.appendChild(app);
+        }
+        var client = document.createElement('script');
+        client.src = (backend || '') + '/socket.io/socket.io.js';
+        client.onload = startApp;
+        client.onerror = startApp;
+        document.head.appendChild(client);
+      })();
+    </script>
   </body>
 </html>

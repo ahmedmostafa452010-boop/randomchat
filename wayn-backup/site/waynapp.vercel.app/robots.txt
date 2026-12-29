@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /live.html
+Disallow: /s/
+
+Sitemap: https://waynapp.vercel.app/sitemap.xml

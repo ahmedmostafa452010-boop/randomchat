@@ -1,5 +1,6 @@
 /* Minimal test client for the phase-1 backend. The real UI arrives in a later phase. */
 (function () {
+  const BACKEND = (window.__CHAT_BACKEND__ ? String(window.__CHAT_BACKEND__) : '').replace(/\/+$/, '');
   const el = (id) => document.getElementById(id);
   const statusEl = el('status');
   const partnerEl = el('partner');
@@ -34,19 +35,45 @@
     bodyEl.textContent = body;
     line.append(whoEl, bodyEl);
     logEl.append(line);
+    const empty = document.getElementById('chat-empty');
+    if (empty) empty.classList.add('hidden');
     logEl.scrollTop = logEl.scrollHeight;
   }
 
   function setState(next, partnerId) {
     state = next;
-    statusEl.textContent = next;
+    const statusText = {
+      offline: 'غير متصل',
+      idle: 'جاهز',
+      queued: 'جاري البحث',
+      chatting: 'متصل الآن',
+      reconnecting: 'إعادة الاتصال',
+      preview: 'معاينة',
+    };
+    statusEl.textContent = statusText[next] || next;
     statusEl.className =
       'pill ' + (next === 'chatting' ? 'ok' : next === 'queued' ? 'wait' : next === 'offline' ? 'err' : '');
     partnerEl.textContent = partnerId
-      ? 'partner ' + partnerId.slice(0, 8)
+      ? 'الشخص الآخر ' + partnerId.slice(0, 8)
       : next === 'queued'
-        ? 'waiting for a partner'
-        : 'no partner';
+        ? 'جاري البحث عن شخص...'
+        : 'لا يوجد شخص بعد';
+    const liveYou = document.getElementById('live-you');
+    const liveStranger = document.getElementById('live-stranger');
+    const on = next === 'chatting';
+    if (liveYou) {
+      liveYou.classList.toggle('on', on);
+      liveYou.lastChild.textContent = on ? ' متصل الآن' : ' غير متصل';
+    }
+    if (liveStranger) {
+      liveStranger.classList.toggle('on', on);
+      liveStranger.lastChild.textContent = on ? ' متصل الآن' : ' غير متصل';
+    }
+    const nextSub = document.getElementById('next-sub');
+    if (nextSub) {
+      nextSub.textContent =
+        next === 'queued' ? 'جاري البحث عن شخص جديد...' : next === 'chatting' ? 'انتقل إلى شخص جديد' : 'البحث عن شخص جديد...';
+    }
     const chatting = next === 'chatting';
     buttons.start.disabled = !adult || chatting || next === 'queued' || next === 'offline';
     buttons.next.disabled = !adult || next === 'offline';
@@ -64,15 +91,40 @@
     return false;
   }
 
+  /* Text-only toggle. Phase 1 has no video at all, so the switch stays on and
+     turning it off explains that video is not available yet instead of faking it. */
+  const textOnlyBtn = document.getElementById('textonly');
+  const textOnlySub = document.getElementById('textonly-sub');
+  if (textOnlyBtn) {
+    textOnlyBtn.addEventListener('click', () => {
+      const wantsVideo = textOnlyBtn.classList.contains('on');
+      if (wantsVideo) {
+        textOnlyBtn.classList.remove('on');
+        textOnlyBtn.setAttribute('aria-checked', 'false');
+        if (textOnlySub) textOnlySub.textContent = 'الفيديو قريبًا - الدردشة نصية الآن';
+        log('system', 'الفيديو غير متاح بعد، الدردشة النصية شغالة', 'system');
+        setTimeout(() => {
+          textOnlyBtn.classList.add('on');
+          textOnlyBtn.setAttribute('aria-checked', 'true');
+          if (textOnlySub) textOnlySub.textContent = 'بدون فيديو';
+        }, 2200);
+      } else {
+        textOnlyBtn.classList.add('on');
+        textOnlyBtn.setAttribute('aria-checked', 'true');
+        if (textOnlySub) textOnlySub.textContent = 'بدون فيديو';
+      }
+    });
+  }
+
   el('confirm-age').addEventListener('click', () => {
     adult = true;
     localStorage.setItem('rc-adult', '1');
     ageGate.hidden = true;
     setState(state);
-    log('system', 'age confirmed: 18 or older', 'system');
+    log('النظام', 'تم تأكيد العمر: 18 أو أكثر', 'system');
   });
   el('leave-age').addEventListener('click', () => {
-    log('system', 'you must be 18 or older to use this', 'error');
+    log('تنبيه', 'لازم يكون عمرك 18 سنة أو أكثر', 'error');
   });
 
   async function getIdentity() {
@@ -85,7 +137,7 @@
         /* fall through and request a new one */
       }
     }
-    const res = await fetch('/api/session', {
+    const res = await fetch(BACKEND + '/api/session', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{}',
@@ -97,10 +149,17 @@
   }
 
   async function connect() {
+    if (window.__CHAT_STAGE__ === 'preview') {
+      log('النظام', 'الواجهة جاهزة - خدمة المطابقة لم تُوصَّل بعد', 'system');
+      statusEl.textContent = 'preview';
+      statusEl.className = 'pill wait';
+      partnerEl.textContent = 'الدردشة تفتح قريبًا';
+      return;
+    }
     identity = await getIdentity();
     meEl.textContent = 'you: ' + identity.userId.slice(0, 8);
 
-    socket = io({ auth: { token: identity.token }, transports: ['websocket', 'polling'] });
+    socket = io(BACKEND || undefined, { auth: { token: identity.token }, transports: ['websocket', 'polling'] });
 
     socket.on('connect', () => log('system', 'connected', 'system'));
     socket.on('connect_error', (err) => {
@@ -206,12 +265,12 @@
 
   async function refreshStats() {
     try {
-      const res = await fetch('/api/stats');
+      const res = await fetch(BACKEND + '/api/stats');
       const data = await res.json();
       statsEl.textContent =
         'online ' + data.online + ' · queued ' + data.queued + ' · chats ' + data.activeRooms + ' · today ' + data.sessionsToday;
     } catch (_) {
-      statsEl.textContent = 'stats unavailable';
+      statsEl.textContent = 'الإحصائيات غير متاحة الآن';
     }
   }
 
@@ -219,4 +278,5 @@
   refreshStats();
   setInterval(refreshStats, 5000);
   setState('offline');
+  if (!adult) requireAge();
 })();

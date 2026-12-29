@@ -1,0 +1,31 @@
+{
+  "what": "Backup of the live WAYN site at https://waynapp.vercel.app taken before the chat front-end replaces it",
+  "captured_at": "2026-12-29T12:56:00+02:00",
+  "live_url": "https://waynapp.vercel.app",
+  "vercel_headers": {
+    "server": "Vercel",
+    "x_vercel_id": "pdx1::gnxkr-1798541804075-bcc0d714dc94",
+    "etag": "\"b40ad7a7222ac5011575480703a4f95e\"",
+    "last_modified": "Mon, 28 Dec 2026 20:15:42 GMT",
+    "x_vercel_cache": "HIT"
+  },
+  "deployment_id": "fill from Vercel dashboard (x-vercel-id above is a request id, not the dpl_ id)",
+  "pages": [
+    "/",
+    "/track",
+    "/metro",
+    "/train",
+    "/download"
+  ],
+  "notes": [
+    "Files are the deployed output fetched over HTTPS, not the source repo.",
+    "Homepage CSS/JS are inline in index.html; /js/* holds the app scripts.",
+    "Not captured: Vercel project settings, env vars, custom domain config, redirects/headers config."
+  ],
+  "apk": {
+    "file": "site/waynapp.vercel.app/WAYN.apk",
+    "bytes": 6882573,
+    "sha256": "31686b9faeb8ffd031dc19b3dac830072494ce5a63076a167c9335793b9d5077",
+    "note": "Android build served from the site; dies with the waynapp project. Kept here so the download link can be re-hosted."
+  }
+}

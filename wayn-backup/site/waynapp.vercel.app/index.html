@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وين WAYN — تتبع الفون وبرنامج تتبع الموبايل مجانًا</title>
+<meta name="description" content="برنامج تتبع موبايل مجاني: التطبيق يبعت مكان تليفونك مشفّر بكلمة سرك وتشوفه من أي متصفح، وتلاقي الفون الضايع. أندرويد، من غير حساب ومن غير اشتراك.">
+<meta property="og:title" content="وين WAYN — تتبع الفون: مكان تليفونك في إيدك">
+<meta property="og:description" content="مكان تليفونك مشفّر بكلمة سرك. أندرويد، من غير حساب.">
+<meta property="og:image" content="https://waynapp.vercel.app/img/og.jpg">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://waynapp.vercel.app/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#C2185B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#C2185B;--pink-d:#8E1145;--ink:#0F1522;--muted:#5B6472;--cream:#F7F2EA;--line:#EDE3DA;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--cream);line-height:1.65;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 20px}
+/* hero */
+.hero{background:linear-gradient(160deg,#D81B60 0%,var(--pink) 45%,var(--pink-d) 100%);color:#fff;padding:26px 0 0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;background:radial-gradient(60% 60% at 50% 0%,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lockup{display:flex;align-items:center;gap:8px}
+.oval{display:grid;place-items:center;width:46px;height:54px;border-radius:50%;background:#fff;line-height:0}
+.oval img{width:20px;height:35px;object-fit:contain}
+.lockup .wayn{font-weight:900;letter-spacing:.06em;font-size:19px;color:#fff}
+.lockup .ar{font-weight:900;font-size:21px;color:#fff}
+.top a.mini{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:100px;padding:8px 16px;font-size:14px;font-weight:700}
+.hero h1{font-size:clamp(26px,7.6vw,52px);line-height:1.25;font-weight:900;margin:26px 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.hero p.lead{font-size:clamp(15px,4.2vw,19px);color:rgba(255,255,255,.9);margin:0 0 22px;max-width:34ch}
+.cta{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--pink);font-weight:900;font-size:18px;text-decoration:none;border-radius:16px;padding:16px 28px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.cta small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.cta .and{width:30px;height:30px;flex:0 0 auto;color:var(--pink)}
+.cta:hover .and{color:var(--pink-d)}
+.under{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0;padding:0;list-style:none;font-size:13px;color:rgba(255,255,255,.82)}
+.under li::before{content:"✓";margin-inline-end:6px;opacity:.85}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 -46px;position:relative;z-index:2}
+.shots img{border-radius:16px;box-shadow:0 18px 40px rgba(60,0,20,.35);border:1px solid rgba(255,255,255,.25)}
+.shots img:nth-child(2){transform:translateY(-14px)}
+/* features */
+section{padding:74px 0 10px}
+h2{font-size:clamp(22px,6vw,34px);font-weight:900;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:15px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}
+.card img{border-radius:11px;border:1px solid var(--line);width:84px;height:150px;object-fit:cover;object-position:top center}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+/* steps */
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+.step .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-weight:900}
+.step b{display:block;font-size:16px;margin-bottom:2px}
+.step span{color:var(--muted);font-size:13.5px}
+/* free + honest */
+.band{background:var(--ink);color:#fff;border-radius:24px;padding:28px 22px;margin:18px 0 0}
+.band h2{color:#fff;margin-bottom:10px}
+.band .row{display:grid;gap:10px;grid-template-columns:1fr}
+.band .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:14px}
+.honest{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px}
+.honest h3{margin:0 0 8px;font-size:16px}
+.honest ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:13.5px;line-height:1.9}
+footer{margin-top:60px;padding:34px 0 110px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{color:var(--pink);text-decoration:none;font-weight:700}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.band .row{grid-template-columns:1fr 1fr 1fr}.steps{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}.shots{grid-template-columns:repeat(5,1fr)}.shots img:nth-child(4),.shots img:nth-child(5){display:block}}
+#drawer .wrap { max-width: 560px; margin: 0 auto; padding: 34px 18px 56px; }
+#drawer header.top { text-align: center; margin-bottom: 26px; }
+#drawer h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 40px; letter-spacing: 0.5px; margin: 0 0 6px; }
+#drawer .fact { font-size: 13px; color: var(--ink-soft); letter-spacing: 0.2px; }
+#drawer .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px; margin-bottom: 16px; }
+#drawer h2 { font-size: 20px; font-weight: 600; margin: 0 0 10px; }
+#drawer h2 .lbl { border-bottom: 2px solid var(--sage); padding-bottom: 2px; }
+#drawer p { margin: 0 0 10px; font-size: 14px; line-height: 1.8; }
+#drawer .small { font-size: 12.5px; color: var(--ink-soft); }
+#drawer .intro { font-size: 15px; text-align: center; color: var(--ink); margin: 0 0 22px; }
+#drawer .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+#drawer .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; text-decoration: none;
+    font-family: inherit; font-size: 15px; font-weight: 600; padding: 13px 24px; border-radius: 999px; }
+#drawer .btn-primary { background: var(--brown); color: #FFF9F2; }
+#drawer .btn-primary:hover { background: #2C1F19; }
+#drawer .btn-soft { background: var(--sage); color: #22352A; }
+#drawer .btn-soft:hover { background: #8FAC98; }
+#drawer .btn:disabled { opacity: 0.6; cursor: default; }
+#drawer .field { margin-top: 12px; }
+#drawer label.vis { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+#drawer input[type=password], #drawer input[type=text] {
+    width: 100%; padding: 13px 18px; font-size: 16px; font-family: inherit;
+    border: 1px solid rgba(59,42,34,0.18); border-radius: 999px; background: #fff; color: var(--ink);
+  }
+#drawer input:focus { outline: 2px solid var(--sage); outline-offset: 1px; }
+#drawer .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 14px; padding: 12px 14px; margin: 12px 0 0; }
+#drawer .note .t { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+#drawer .note p { margin: 0; font-size: 13.5px; }
+#drawer .info { background: #F1F5F1; border: 1px solid rgba(59,42,34,0.10); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; }
+#drawer .info .t { display: block; font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+#drawer .info p { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+#drawer .devlist { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+#drawer .dev { background: var(--sage); color: #22352A; border: 0; border-radius: 999px; padding: 10px 16px;
+    font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+#drawer .dev.off { background: #E7E1D6; color: var(--ink); }
+#drawer .dev.on { outline: 2px solid var(--brown); outline-offset: 2px; }
+#drawer .mapbox { position: relative; width: 100%; margin: 6px 0 14px; border-radius: 16px; overflow: hidden;
+    background: #F2EFE9; border: 1px solid rgba(59,42,34,0.10); }
+#drawer .mapbox img { display: block; width: 100%; height: auto; }
+#drawer .pin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+    background: var(--red); border: 3px solid #fff; box-shadow: 0 0 0 4px rgba(232,69,60,0.25); }
+#drawer dl.facts { margin: 0 0 10px; }
+#drawer dl.facts div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+#drawer dl.facts div:first-child { border-top: 0; }
+#drawer dl.facts dt { color: var(--ink-soft); }
+#drawer dl.facts dd { margin: 0; font-weight: 600; text-align: left; word-break: break-word; }
+#drawer ol.steps { margin: 4px 0 0; padding-inline-start: 20px; font-size: 14px; }
+#drawer ol.steps li { margin-bottom: 6px; }
+#drawer .closing { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin-top: 22px; line-height: 1.8; }
+#drawer .hidden { display: none !important; }
+#drawer .spin { opacity: 0.65; }
+#drawer footer.site { text-align: center; font-size: 12px; color: var(--ink-soft); margin-top: 26px; }
+#drawer footer.site a { color: var(--ink-soft); }
+#drawer .how { margin: 6px 0 4px; text-align: center; }
+#drawer .how-stage { width: 100%; max-width: 260px; margin: 0 auto; }
+#drawer .how-svg { display: block; width: 100%; height: auto; }
+#drawer .how-caps { position: relative; height: 26px; margin-top: 2px; }
+#drawer .cap { position: absolute; inset: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); opacity: 0; }
+#drawer .how-dots { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+#drawer .how-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(59,42,34,0.18); }
+#drawer .st { opacity: 0; }
+#drawer .st.s1, #drawer .cap.c1, #drawer .how-dots i.d1 { animation: howOn 12s infinite; animation-delay: 0s; }
+#drawer .st.s2, #drawer .cap.c2, #drawer .how-dots i.d2 { animation: howOn 12s infinite; animation-delay: 3s; }
+#drawer .st.s3, #drawer .cap.c3, #drawer .how-dots i.d3 { animation: howOn 12s infinite; animation-delay: 6s; }
+#drawer .st.s4, #drawer .cap.c4, #drawer .how-dots i.d4 { animation: howOn 12s infinite; animation-delay: 9s; }
+@keyframes howOn {
+    0% { opacity: 0; }
+    3% { opacity: 1; }
+    22% { opacity: 1; }
+    25% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+#drawer .how-dots i.d1, #drawer .how-dots i.d2, #drawer .how-dots i.d3, #drawer .how-dots i.d4 { animation-name: dotOn; }
+@keyframes dotOn {
+    0% { background: #3B2A22; }
+    22% { background: #3B2A22; }
+    25% { background: rgba(59,42,34,0.18); }
+    100% { background: rgba(59,42,34,0.18); }
+  }
+#drawer .pulse { animation: howPulse 2.2s ease-out infinite; transform-origin: 120px 72px; }
+@keyframes howPulse {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    70% { transform: scale(1.6); opacity: 0; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+@media (prefers-reduced-motion: reduce) {
+#drawer .st, #drawer .cap, #drawer .how-dots i, #drawer .pulse { animation: none !important; }
+#drawer .st.s1, #drawer .cap.c1 { opacity: 1; }
+#drawer .st.s2, #drawer .st.s3, #drawer .st.s4, #drawer .cap.c2, #drawer .cap.c3, #drawer .cap.c4 { opacity: 0; }
+#drawer .how-dots i.d1 { background: #3B2A22; }
+}
+#drawer .how-video { display: block; width: 240px; height: auto; margin: 4px auto 6px; border-radius: 18px;
+    background: #EFE9DF; box-shadow: 0 10px 26px rgba(59,42,34,0.10); }
+#drawer .how-fallback.hidden, #drawer .how-video.hidden { display: none; }
+#drawer .vidwrap { position: relative; width: 240px; margin: 4px auto 6px; }
+#drawer .vidwrap .how-video { margin: 0; }
+#drawer .vidbtn { position: absolute; left: 8px; bottom: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+    background: rgba(43,30,24,0.72); color: #FFF9F2; font-size: 12px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0; }
+#drawer .vidbtn:hover { background: rgba(43,30,24,0.88); }
+#drawer .vidbtn.hidden { display: none; }
+#drawer .devrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+#drawer .devrow:first-child { border-top: 0; }
+#drawer .devrow .nm { font-weight: 700; font-size: 14px; }
+#drawer .devrow .sub { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+#drawer .devrow .go { background: var(--brown); color: #FFF9F2; border: 0; border-radius: 999px; padding: 10px 16px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#drawer .devrow .go[disabled] { opacity: 0.55; cursor: default; }
+#drawer .devrow .devimg { width: 46px; height: 68px; object-fit: contain; flex: 0 0 46px; border-radius: 10px; background: #F6F1EA; padding: 3px; }
+#drawer .devrow .devinfo { flex: 1 1 auto; min-width: 0; }
+#drawer .devrow .code { font-size: 11.5px; color: var(--ink-soft); margin-top: 1px; letter-spacing: 0.02em; }
+#drawer /* ---- weather ---- */
+  .sky { position: relative; height: 170px; border-radius: 18px; overflow: hidden; margin: 8px 0 14px;
+         background: #DCE8F2; transition: background 900ms ease; isolation: isolate; }
+#drawer .sky .sky-glow { position: absolute; inset: 0; pointer-events: none; }
+#drawer .sky .clouds { position: absolute; inset: 0; pointer-events: none; }
+#drawer .sky .c { position: absolute; display: block; width: 96px; height: 34px; border-radius: 999px;
+            background: rgba(255,255,255,0.92); filter: blur(0.2px); opacity: 0; }
+#drawer .sky .c::before, #drawer .sky .c::after { content: ""; position: absolute; background: inherit; border-radius: 999px; }
+#drawer .sky .c::before { width: 46px; height: 46px; left: 14px; top: -20px; }
+#drawer .sky .c::after { width: 32px; height: 32px; right: 16px; top: -12px; }
+#drawer .sky .c1 { top: 34px; left: -110px; animation: drift 46s linear infinite; }
+#drawer .sky .c2 { top: 66px; left: -160px; width: 120px; height: 40px; animation: drift 68s linear infinite; animation-delay: -18s; }
+#drawer .sky .c3 { top: 14px; left: -140px; width: 78px; height: 28px; animation: drift 54s linear infinite; animation-delay: -34s; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(760px); } }
+#drawer .sky.cloudy .c, #drawer .sky.rain .c, #drawer .sky.storm .c, #drawer .sky.fog .c { opacity: 0.95; }
+#drawer .sky.clear .c1 { opacity: 0.55; }
+#drawer .sky .rainlayer { position: absolute; inset: -20% -10%; opacity: 0; pointer-events: none;
+      background-image: repeating-linear-gradient(102deg, rgba(255,255,255,0.55) 0 1px, transparent 1px 9px);
+      background-size: 200px 200px; animation: rainfall 0.75s linear infinite; }
+#drawer .sky.rain .rainlayer { opacity: 0.5; }
+#drawer .sky.storm .rainlayer { opacity: 0.75; animation-duration: 0.55s; }
+@keyframes rainfall { from { transform: translateY(-40px); } to { transform: translateY(40px); } }
+#drawer .sky .skyinfo { position: absolute; inset-inline-start: 16px; bottom: 14px; inset-inline-end: 16px; }
+#drawer .sky .sky-temp { font-family: Georgia, "Times New Roman", serif; font-size: 38px; line-height: 1;
+                   color: #22303B; text-shadow: 0 1px 0 rgba(255,255,255,0.5); }
+#drawer .sky .sky-cond { font-size: 13.5px; color: #2C3D4A; margin-top: 4px; }
+#drawer .sky .sky-place { font-size: 12px; color: #4A5A66; margin-top: 2px; }
+#drawer /* time of day */
+  .sky.dawn { background: linear-gradient(180deg, #F6D9C4 0%, #F3E7DC 55%, #E9EDF0 100%); }
+#drawer .sky.day { background: linear-gradient(180deg, #BBDCF2 0%, #D9EAF5 60%, #EDF4F8 100%); }
+#drawer .sky.dusk { background: linear-gradient(180deg, #D9C2DC 0%, #F0D6C8 55%, #E7E3E6 100%); }
+#drawer .sky.night { background: linear-gradient(180deg, #2E3B52 0%, #4A5A73 55%, #6C7A8E 100%); }
+#drawer .sky.night .sky-temp, #drawer .sky.night .sky-cond { color: #F4F7FB; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+#drawer .sky.night .sky-place { color: #D7DEE8; }
+#drawer .sky.night .c { background: rgba(226,233,243,0.55); }
+#drawer .sky.night .sky-glow { background:
+      radial-gradient(1.6px 1.6px at 18% 22%, rgba(255,255,255,0.85), transparent 60%),
+      radial-gradient(1.4px 1.4px at 72% 16%, rgba(255,255,255,0.7), transparent 60%),
+      radial-gradient(1.8px 1.8px at 44% 34%, rgba(255,255,255,0.65), transparent 60%),
+      radial-gradient(1.3px 1.3px at 86% 40%, rgba(255,255,255,0.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 30% 52%, rgba(255,255,255,0.5), transparent 60%); }
+#drawer .sky.day .sky-glow, #drawer .sky.dawn .sky-glow, #drawer .sky.dusk .sky-glow { background:
+      radial-gradient(60px 60px at 82% 26%, rgba(255,244,214,0.95), rgba(255,244,214,0) 70%); }
+#drawer .sky.rain { background: linear-gradient(180deg, #A9C0D2 0%, #C6D5DF 60%, #DCE5EB 100%); }
+#drawer .sky.rain .sky-glow { background: rgba(255,255,255,0.10); }
+#drawer .sky.storm { background: linear-gradient(180deg, #6F7C8C 0%, #8B98A6 60%, #AEB9C4 100%); }
+#drawer .sky.storm .sky-glow { background: rgba(52,62,74,0.22); }
+#drawer .sky.fog .sky-glow { background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.35)); }
+#drawer .sky.snow .sky-glow { background:
+      radial-gradient(1.6px 1.6px at 20% 30%, #fff, transparent 60%),
+      radial-gradient(1.6px 1.6px at 62% 44%, #fff, transparent 60%),
+      radial-gradient(1.6px 1.6px at 40% 18%, #fff, transparent 60%); }
+#drawer /* ---- history ---- */
+  .mapbox svg.fppath { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#drawer .mapbox svg.fppath polyline { fill: none; stroke: #3B2A22; stroke-opacity: 0.45; stroke-width: 4;
+      stroke-linejoin: round; stroke-linecap: round; }
+#drawer .mapbox svg.fppath circle { fill: #3B2A22; fill-opacity: 0.5; }
+#drawer .histlist { margin: 4px 0 0; }
+#drawer .histday { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; padding: 12px 0 4px; }
+#drawer .histrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+             padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+#drawer .histrow:first-of-type { border-top: 0; }
+#drawer .histrow .t { font-weight: 700; white-space: nowrap; }
+#drawer .histrow .d { color: var(--ink-soft); font-size: 12.5px; text-align: end; }
+#drawer .histrow a { color: var(--sage-dark); text-decoration: none; font-size: 12.5px; }
+#drawer .route { display: block; width: 100%; height: 168px; border-radius: 14px; background: #F4EFE7;
+           border: 1px solid var(--line); margin: 4px 0 8px; }
+#drawer .route polyline { fill: none; stroke: #6E8F7A; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+#drawer .route circle.start { fill: #9FBBA8; }
+#drawer .route circle.end { fill: #3B2A22; }
+#drawer .route text { font-size: 9px; fill: #6B5A50; }
+#drawer .dash {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#drawer .dash .k {flex:1 1 120px;background:#F7F9FC;border:1px solid #E7EBF3;border-radius:14px;padding:10px 12px}
+#drawer .dash .k b {display:block;font-size:19px;color:#101828;font-weight:600}
+#drawer .dash .k span {font-size:12px;color:#5A6472}
+#drawer .devrow .chip {font-size:11px;border-radius:100px;padding:2px 9px;margin-inline-start:6px}
+#drawer .devrow .chip.on {background:#E8F5EE;color:#1B7F4B}
+#drawer .devrow .chip.warn {background:#FFF3E0;color:#B45309}
+#drawer .devrow .chip.off {background:#FDECEA;color:#B42318}
+#drawer .lpin {position:relative}
+#drawer .lpin-dot {position:absolute;left:5px;top:5px;width:16px;height:16px;border-radius:50%;background:#3A78F0;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);box-sizing:content-box}
+#drawer .lpin-ring {position:absolute;left:-6px;top:-6px;width:38px;height:38px;border-radius:50%;background:rgba(58,120,240,.20);animation:lpulse 2s ease-out infinite}
+@keyframes lpulse {0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+#drawer{
+  --bg:#F7F2EA; --card:#FFFFFF; --ink:#0F1522; --ink-soft:#5B6472; --line:#EDE3DA;
+  --sage:#F7D9E4; --sage-dark:#C2185B; --brown:#C2185B; --red:#D93B32;
+  --warn-bg:#FFF4E4; --warn-line:#F0D8AE;
+}
+
+/* ---------- drawer chrome (site language) ---------- */
+#drawer{position:fixed;inset:0;z-index:60;pointer-events:none}
+#drawer .scrim{position:absolute;inset:0;background:rgba(15,21,34,.46);opacity:0;transition:opacity .24s ease}
+#drawer .sheet{position:absolute;top:0;bottom:0;right:0;width:min(440px,94vw);display:flex;flex-direction:column;
+  background:var(--cream);border-radius:24px 0 0 24px;box-shadow:-18px 0 50px rgba(15,21,34,.28);
+  transform:translateX(103%);transition:transform .26s cubic-bezier(.32,.72,0,1);overflow:hidden}
+#drawer.open{pointer-events:auto}
+#drawer.open .scrim{opacity:1}
+#drawer.open .sheet{transform:translateX(0)}
+body.lock{overflow:hidden}
+#drawer .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;
+  background:linear-gradient(160deg,#D81B60 0%,var(--pink) 60%,var(--pink-d) 100%);color:#fff;flex:0 0 auto}
+#drawer .dlock{display:flex;align-items:center;gap:9px}
+#drawer .dlock .oval{display:grid;place-items:center;width:34px;height:40px;border-radius:50%;background:#fff}
+#drawer .dlock .oval img{width:14px;height:25px;object-fit:contain}
+#drawer .dlock b{font-size:17px;font-weight:900;letter-spacing:.01em}
+#drawer .dclose{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;
+  font-size:17px;line-height:1;cursor:pointer;font-family:inherit}
+#drawer .dclose:hover{background:rgba(255,255,255,.28)}
+#drawer .dbody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 28px}
+.topact{display:flex;align-items:center;gap:8px}
+.top .mini{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:100px;
+  padding:8px 14px;font-size:13.5px;font-weight:700;background:transparent;font-family:inherit;cursor:pointer;
+  line-height:1.4;white-space:nowrap}
+.top .mini .pin{width:15px;height:15px;flex:0 0 auto;margin-inline-end:6px;display:inline-block;vertical-align:-3px}
+.top button.mini{display:inline-flex;align-items:center;padding:9px 18px;font-size:14.5px;background:rgba(255,255,255,.14)}
+.top button.mini:hover{background:rgba(255,255,255,.26)}
+#drawer .dlead{font-size:13px;color:var(--muted);margin:0 2px 12px;line-height:1.7}
+
+/* tracker pieces, in the site's language */
+#drawer .card{display:block;grid-template-columns:none;align-items:initial;gap:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 14px;margin:0 0 12px}
+#drawer .card img{width:auto;height:auto;max-width:100%;object-fit:contain;object-position:center;border:0}
+#drawer .card .devimg{width:56px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+#drawer .card h3{font-size:15px;margin:0 0 4px;font-weight:900}
+#drawer .webstat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);margin:10px 0 4px}
+#drawer .webstat.hidden{display:none}
+#drawer .spin{flex:0 0 auto;width:14px;height:14px;border:2px solid rgba(194,24,91,.22);border-top-color:var(--pink);
+  border-radius:50%;animation:waynspin .8s linear infinite}
+#drawer .spin.hidden{display:none}
+@keyframes waynspin{to{transform:rotate(360deg)}}
+#drawer .weberr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.5;color:#8A5A12;
+  background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:6px 9px;margin:8px 0 0;
+  direction:rtl;text-align:right;word-break:break-word}
+#drawer .weberr.hidden{display:none}
+#drawer .card a:not(.btn){color:var(--pink);font-weight:700;text-decoration:none;border-bottom:1.5px solid rgba(194,24,91,.25)}
+#drawer .card a.btn{color:#fff}
+#drawer .card p{margin:0 0 8px}
+#drawer h2{font-size:16.5px;font-weight:900;margin:0 0 8px;letter-spacing:-.01em}
+#drawer h2 .lbl{border-bottom:2px solid var(--pink);padding-bottom:2px}
+#drawer p{font-size:13px;color:var(--muted);line-height:1.75;margin:0 0 8px}
+#drawer .small{font-size:12px;color:var(--muted)}
+#drawer .btn{border-radius:14px;font-weight:900;font-size:14.5px;padding:12px 20px;font-family:inherit;
+  box-shadow:none;transition:transform .12s ease}
+#drawer .btn:active{transform:scale(.985)}
+#drawer .btn-primary{background:var(--pink);color:#fff}
+#drawer .btn-primary:hover{background:var(--pink-d)}
+#drawer .btn-soft{background:#fff;color:var(--pink);border:1.5px solid var(--line)}
+#drawer .btn-soft:hover{border-color:var(--pink)}
+#drawer .actions{gap:8px;margin:12px 0 2px}
+#drawer .field{margin-top:10px}
+#drawer label.vis{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
+#drawer input,#drawer .field input,#drawer .card input{width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+#drawer input:focus,#drawer .field input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(194,24,91,.12)}
+#drawer .note,#drawer .info{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:14px;padding:12px 14px;margin:10px 0}
+#drawer .note .t,#drawer .info .t{display:block;font-weight:900;font-size:12.5px;color:#8A5A12;margin-bottom:2px}
+#drawer .note p,#drawer .info p{margin:0;font-size:12.5px;color:#6B5327}
+#drawer .dev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 8px}
+#drawer .devrow{gap:10px}
+#drawer .devimg{border-radius:12px;background:var(--cream)}
+#drawer .nm{font-weight:900;font-size:14px;color:var(--ink)}
+#drawer .sub{font-size:12px;color:var(--muted)}
+#drawer .chip{border-radius:100px;font-size:11.5px;font-weight:700;padding:4px 10px;border:1px solid var(--line);background:var(--cream);color:var(--muted)}
+#drawer .chip.on{background:#EAF7EF;border-color:#BFE3CC;color:#1E6B41}
+#drawer .chip.warn{background:#FFF1E8;border-color:#F6D2BC;color:#A2481F}
+#drawer .chip.off{background:#F3F1EE;color:#8A8578}
+#drawer .dash{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#drawer .dash .k{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:9px 10px}
+#drawer .dash .k b{display:block;font-size:15px;font-weight:900;color:var(--ink)}
+#drawer .dash .k span{font-size:11px;color:var(--muted)}
+#drawer .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 0}
+#drawer .facts>div{background:var(--cream);border-radius:12px;padding:7px 9px}
+#drawer .facts dt{font-size:11px;color:var(--muted)}
+#drawer .facts dd{margin:0;font-size:12.5px;font-weight:700;color:var(--ink);word-break:break-word}
+#drawer .mapbox{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+#drawer .histlist{margin-top:8px}
+#drawer .histday{font-size:11.5px;font-weight:900;color:var(--muted);margin:8px 0 4px}
+#drawer .histrow{background:var(--cream);border-radius:12px;padding:8px 10px;margin:0 0 6px}
+#drawer #livemapwrap{height:260px;border-radius:16px;overflow:hidden;margin:10px 0;background:#EDE7DE}
+#drawer details.emailbox{margin:0 0 12px}
+#drawer details.emailbox>summary{list-style:none;cursor:pointer;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:13px 16px;font-size:14px;font-weight:900;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+#drawer details.emailbox>summary::-webkit-details-marker{display:none}
+#drawer details.emailbox>summary::after{content:"+";color:var(--pink);font-size:18px;font-weight:900}
+#drawer details.emailbox[open]>summary::after{content:"−"}
+#drawer details.emailbox>div{padding-top:10px}
+@media(min-width:640px){#drawer .dash{grid-template-columns:1fr 1fr 1fr}}
+
+
+.dlalt{position:fixed;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:11;
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  box-shadow:0 14px 34px rgba(15,21,34,.18);max-width:520px;margin:0 auto}
+.dlalt b{display:block;font-size:14px;margin-bottom:4px}
+.dlalt p{margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.dlalt a{display:inline-block;background:var(--pink);color:#fff;font-weight:900;text-decoration:none;
+  border-radius:12px;padding:10px 16px;font-size:13.5px}
+.dlalt .x{position:absolute;inset-inline-end:10px;top:8px;border:0;background:transparent;color:var(--muted);
+  font-size:16px;cursor:pointer;font-family:inherit}
+.dlalt.hidden{display:none}
+.sitenav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.sitenav a{color:#fff;text-decoration:none;font-size:13.5px;font-weight:700;border:1.5px solid rgba(255,255,255,.45);border-radius:100px;padding:6px 14px}
+.sitenav a:hover{border-color:#fff}
+.readmore{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:0;list-style:none}
+.readmore a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:700;color:var(--pink-d);text-decoration:none}
+</style>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"وين WAYN","alternateName":"WAYN","url":"https://waynapp.vercel.app/","logo":"https://waynapp.vercel.app/icon-512.png","description":"تطبيق أندرويد مجاني لتتبع مكان التليفون، المكان مشفّر بكلمة سر المستخدم."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"وين WAYN","url":"https://waynapp.vercel.app/","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 5.0+","inLanguage":"ar","description":"برنامج تتبع موبايل يبعت مكان التليفون مشفّر، وتشوفه من أي متصفح.","offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"وين WAYN","url":"https://waynapp.vercel.app/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"التطبيق مجاني؟","acceptedAnswer":{"@type":"Answer","text":"أيوه، مجاني بالكامل: مفيش اشتراك ومفيش إعلانات."}},{"@type":"Question","name":"محتاج حساب؟","acceptedAnswer":{"@type":"Answer","text":"لأ. بتختار كلمة سر جوه التطبيق، وهي المفتاح الوحيد لمكانك."}},{"@type":"Question","name":"مين يقدر يشوف مكاني؟","acceptedAnswer":{"@type":"Answer","text":"اللي معاه كلمة السر بس. المكان بيتبعت مشفّر بكلمة السر."}},{"@type":"Question","name":"بيشتغل على أي أندرويد؟","acceptedAnswer":{"@type":"Answer","text":"من أندرويد ٥ وأحدث."}}]}</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="lockup"><span class="ar">وين</span><span class="oval"><img src="/img/mark-pink.png" alt="وين" width="20" height="35"></span><span class="wayn">WAYN</span></div>
+      <div class="topact"><button class="mini" id="mapbtn" type="button"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span>الخريطة</span></button></div>
+    </div>
+    <nav class="sitenav" aria-label="صفحات الموقع">
+      <a href="/track">تتبع الفون</a>
+      <a href="/metro">مترو القاهرة</a>
+      <a href="/train">القطار</a>
+      <a href="/download">تنزيل التطبيق</a>
+    </nav>
+    <h1>مكان تليفونك في إيدك، مش في إيد حد تاني.</h1>
+    <p class="lead">تتبع الفون من أي متصفح: التطبيق بيبعت مكان تليفونك مشفّر بكلمة سرك، وانت بتشوفه على الخريطة.</p>
+    <a class="cta" href="/WAYN.apk">
+      <span>نزّل التطبيق<small>أندرويد ٥ وأحدث · ٦ ميجا · من غير حساب</small></span>
+      <svg class="and" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.46 11.46 0 0 0-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+    </a>
+    <ul class="under"><li>مفيش اشتراك</li><li>مفيش إعلانات</li><li>بيشتغل في الخلفية</li></ul>
+    <div class="shots">
+      <img src="/img/home.jpg" alt="الشاشة الرئيسية" loading="eager">
+      <img src="/img/live.jpg" alt="الخريطة واللايف لوكيشن">
+      <img src="/img/lost.jpg" alt="شاشة ضاع">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap">
+  <h2>اللي التطبيق بيعمله فعلًا</h2>
+  <p class="sub">كل اللي تحت ده موجود في النسخة اللي بتنزّلها من هنا.</p>
+  <div class="grid">
+    <article class="card"><img src="/img/live.jpg" alt="الخريطة واللايف لوكيشن في تطبيق وين WAYN" loading="lazy"><div><h3>لايف لوكيشن</h3><p>شارك مكانك مع حد تثق فيه لمدة تختارها: ١٥ دقيقة، ساعة، أو ٨ ساعات.</p></div></article>
+    <article class="card"><img src="/img/devices.jpg" alt="شاشة تليفوناتي بالكود" loading="lazy"><div><h3>تليفوناتي بالكود</h3><p>اكتب كلمة السر على أي جهاز وتشوف كل تليفوناتك على الخريطة.</p></div></article>
+    <article class="card"><img src="/img/family.jpg" alt="شاشة كود العيلة" loading="lazy"><div><h3>كود العيلة</h3><p>نفس الكود على تليفونات العيلة، وكلهم يشوفوا بعض.</p></div></article>
+    <article class="card"><img src="/img/lost.jpg" alt="شاشة وضع ضاع" loading="lazy"><div><h3>ضاع</h3><p>رنة بأعلى صوت، وضع ضاع برسالتك، قفل، ومسح من بعيد.</p></div></article>
+    <article class="card"><img src="/img/history.jpg" alt="تقويم الأماكن وخط سير اليوم" loading="lazy"><div><h3>تقويم الأماكن</h3><p>خط سير اليوم وآخر ٧ أيام، على تليفونك ومش بيتبعت لحد.</p></div></article>
+    <article class="card"><img src="/img/voice.jpg" alt="فين تليفوني بصوتك" loading="lazy"><div><h3>فين تليفوني؟ بصوتك</h3><p>دوس واتكلم، وهو يقولك آخر مكان اتسجل.</p></div></article>
+    <article class="card"><img src="/img/metro.jpg" alt="شاشة مترو القاهرة في التطبيق" loading="lazy"><div><h3>مترو وقطر</h3><p>الخطوط والمواعيد والأسعار المنشورة، ومكتوب دايمًا إنها من الجدول.</p></div></article>
+    <article class="card"><img src="/img/shade.jpg" alt="إشعارات التحديث والبطارية" loading="lazy"><div><h3>إشعارات وتحديث</h3><p>إشعار لما يبقى فيه تحديث، ولما البطارية تقل، ولما التتبع يوقف.</p></div></article>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>بيشتغل إزاي</h2>
+  <p class="sub">تلات خطوات، ومش محتاج تعمل حساب.</p>
+  <div class="steps">
+    <div class="step"><div class="n">١</div><div><b>نزّل التطبيق</b><span>ملف أندرويد واحد، ٦ ميجا، من غير حساب.</span></div></div>
+    <div class="step"><div class="n">٢</div><div><b>اختار كلمة سر</b><span>٨ حروف على الأقل، وهي المفتاح الوحيد للمكان.</span></div></div>
+    <div class="step"><div class="n">٣</div><div><b>دوس شغّل التتبع</b><span>وبعدها افتح الموقع من أي متصفح واكتب نفس الكلمة.</span></div></div>
+  </div>
+
+  <div class="band">
+    <h2>مجاني بالكامل</h2>
+    <div class="row">
+      <div class="pill">مفيش حساب ومفيش تسجيل</div>
+      <div class="pill">مفيش اشتراك ومفيش إعلانات</div>
+      <div class="pill">المكان مشفّر على تليفونك قبل ما يتبعت</div>
+    </div>
+  </div>
+
+  <div class="honest">
+    <h3>أندرويد بس دلوقتي — نسخة الويندوز في الطريق</h3>
+    <ul>
+      <li>التطبيق مش بيسجل صوت، والكاميرا بتفتح قدام اللي ماسك التليفون.</li>
+      <li>السجل على تليفونك انت بس، ومش بيتبعت لحد.</li>
+    </ul>
+  </div>
+</section>
+<section class="wrap">
+  <h2>اقرا كمان</h2>
+  <p class="sub">صفحات مفصلة عن كل جزء في التطبيق.</p>
+  <ul class="readmore">
+    <li><a href="/track">تتبع الفون ولقاء الموبايل الضايع</a></li>
+    <li><a href="/metro">مترو القاهرة: الخطوط والأسعار</a></li>
+    <li><a href="/train">القطار: رحلات اليوم والأسعار</a></li>
+    <li><a href="/download">تنزيل التطبيق وخطوات التثبيت</a></li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap">
+  <div>وين WAYN — الإصدار 3.54</div>
+  <div style="margin-top:6px"><a href="#" id="footmap">الخريطة</a> · <a href="/live.html">صفحة اللايف لوكيشن</a> · <a href="/track">تتبع الفون</a> · <a href="/metro">المترو</a> · <a href="/train">القطار</a> · <a href="/download">تنزيل</a></div>
+</footer>
+
+<div class="dlalt hidden" id="dlalt" role="status">
+  <button class="x" type="button" id="dlaltx" aria-label="اقفل">✕</button>
+  <b>الموقع رافض التنزيل دلوقتي (حماية من الضغط).</b>
+  <p>ده مش عطل في التطبيق. جرّب تاني بعد دقيقة، أو نزّل من اللينك المباشر ده:</p>
+  <a href="https://drive.usercontent.google.com/download?id=1OD2QQ_P_EhvBK4Mi4LSXI6FB0lnoZV4i&export=download&confirm=t" target="_blank" rel="noopener">نزّل من جوجل درايف</a>
+</div>
+<script src="/js/index-1.js"></script>
+<script src="/js/index-2.js"></script>
+<div id="drawer" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sheet" role="dialog" aria-modal="true" aria-label="الخريطة والتتبع">
+    <div class="dhead">
+      <div class="dlock"><span class="oval"><img src="/img/mark-pink.png" alt="" width="14" height="25"></span><b>الخريطة</b></div>
+      <button class="dclose" id="dclose" type="button" aria-label="اقفل">✕</button>
+    </div>
+    <div class="dbody">
+      <p class="dlead">اكتب الكود اللي كتبته في التطبيق، وهتشوف تليفوناتك على الخريطة. مفيش حساب.</p>
+      <section class="card" id="gate">
+          <h2><span class="lbl">ادخل بالكود</span></h2>
+          <p>اكتب الكود اللي كتبته على التطبيق. كل تليفون اتسجل بالكود ده بيظهر هنا بمكانه. مفيش إيميل ومفيش حساب.</p>
+          <div class="info">
+            <span class="t">بياناتك لوحدك</span>
+            <p>الكود هو اللي بيفتح القناة، فكل واحد بيكتب كوده بيشوف تليفوناته هو بس. محدش يقدر يشوف بيانات حد تاني، ولا احنا بنشوفها.</p>
+          </div>
+          <div class="field">
+            <label class="vis" for="pass">الكود</label>
+            <input id="pass" type="password" autocomplete="current-password" spellcheck="false" placeholder="الكود">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" id="unlock">شوف تليفوناتي</button>
+          </div>
+          <div class="note hidden" id="errbox"><span class="t">ملاحظة</span><p id="errmsg"></p></div>
+        </section>
+      <div class="actions hidden" id="resetrow">
+          <button class="btn btn-soft" id="reset">اكتب كود تاني</button>
+        </div>
+      <section class="card hidden" id="webbox">
+        <h2><span class="lbl">المتصفح ده</span></h2>
+        <p>تقدر تخلي المتصفح ده يبعت مكانه على نفس الكناة، ويظهر في اللستة زي أي تليفون تاني.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="webshare" type="button">خلّي المتصفح يبعت مكانه</button>
+          <button class="btn btn-soft hidden" id="webstop" type="button">وقّف المشاركة</button>
+        </div>
+        <p class="webstat hidden" id="webstat"><span class="spin hidden" id="webspin"></span><span id="webstatxt"></span></p>
+        <p class="small" id="webnote">المتصفح بيبعت وهو مفتوح بس. أول ما تقفل التاب بيقف. للتتبع في الخلفية لازم التطبيق.</p>
+        <p class="weberr hidden" id="weberr"></p>
+        <p class="small"><a href="#" id="webforget">شيل المتصفح ده من اللستة</a></p>
+      </section>
+      <section class="card hidden" id="devices">
+          <h2><span class="lbl">الأجهزة</span></h2>
+          <p class="small hidden" id="picknote"></p>
+          <div class="devlist" id="devlist"></div>
+        </section>
+      <section class="card hidden" id="empty">
+          <h2><span class="lbl">الأجهزة</span></h2>
+          <div class="note">
+            <span class="t">مفيش أجهزة بكلمة السر دي</span>
+            <p>مفيش أي تليفون بعت مكانه بكلمة السر دي. لو لسه مركّبش التطبيق، نزّله من فوق واكتب نفس كلمة السر، وأول ما يبعت هتلاقيه هنا.</p>
+          </div>
+        </section>
+<section class="card hidden" id="place">
+          <h2><span class="lbl">المكان</span></h2>
+          <p id="when"></p>
+          <div class="mapbox">
+            <img id="mapimg" src="map-egypt.jpg" alt="خريطة مصر والمنطقة" width="1536" height="1280">
+            <span class="pin hidden" id="pin"></span>
+            <svg class="fppath hidden" id="pathsvg" viewBox="0 0 1536 1280" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <polyline id="pathline" points=""></polyline>
+            </svg>
+          </div>
+          <dl class="facts">
+            <div><dt>التليفون</dt><dd id="f-who">—</dd></div>
+            <div><dt>الإحداثيات</dt><dd id="f-coord">—</dd></div>
+            <div><dt>الدقة</dt><dd id="f-acc">—</dd></div>
+            <div><dt>البطارية</dt><dd id="f-bat">—</dd></div>
+            <div><dt>إيميلات التنبيه</dt><dd id="f-mail">—</dd></div>
+          </dl>
+          <p class="small">الخريطة اللي فوق بتوضح المنطقة بشكل عام. للشارع بالظبط، افتح الخريطة.</p>
+          <div class="actions">
+            <a class="btn btn-primary" id="gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener">افتح المكان في خرائط جوجل</a>
+          </div>
+        </section>
+      <section class="card hidden" id="livecard">
+          <h2><span class="lbl">لايف لوكيشن</span></h2>
+          <p id="livelead"></p>
+          <div id="livemapwrap" style="height:280px;border-radius:16px;overflow:hidden;margin:10px 0;background:#EDE7DE"></div>
+          <div class="dash" id="livedash"></div>
+          <div class="actions"><a class="btn btn-primary" id="livemap" href="#" target="_blank" rel="noopener">افتح المكان في الخرائط</a></div>
+          <p class="small" id="livenote"></p>
+        </section>
+            <section class="card hidden" id="history">
+          <h2><span class="lbl">سجل الأماكن</span></h2>
+          <p class="small" id="hist-note"></p>
+          <svg class="route hidden" id="route" viewBox="0 0 300 168" preserveAspectRatio="xMidYMid meet" aria-label="خط سير اليوم"></svg>
+          <p class="small hidden" id="route-note"></p>
+          <div class="histlist" id="histlist"></div>
+          <div class="actions">
+            <button class="btn btn-soft" id="histclear" type="button">امسح السجل المحفوظ على الجهاز</button>
+          </div>
+        </section>
+      <section class="card hidden" id="famcard">
+          <h2><span class="lbl">قسم العيلة</span></h2>
+          <p id="famlead"></p>
+          <div id="famowner">
+            <div class="field">
+              <label class="vis" for="famcode">كود العيلة</label>
+              <input id="famcode" type="text" autocomplete="off" placeholder="family0000">
+            </div>
+            <div class="dash" id="famlinks" style="margin-top:10px"></div>
+            <div class="note"><span class="t">اللي لازم تعرفه قبل ما تبعت أي لينك</span>
+              <p>اللينك نفسه هو المفتاح: اللي معاه اللينك يدخل، ويقدر يبعته لغيره ومفيش حاجة تمنعه. مفيش حسابات على السيرفر، فمفيش إلغاء لينك لواحد لوحده — لو عايز توقف حد، بتغيّر كود العيلة من التطبيق، وده بيوقف كل اللينكات مع بعض ولازم تبعتهم من جديد. والمتراقب لازم ينزّل التطبيق ويكتب الكود ويعمل «احفظ وشارك» — اللينك بيوديه على صفحة فيها التنزيل والخطوات، والموقع لوحده مش بيتابع تليفون.</p>
+            </div>
+          </div>
+          <div id="famjoin" class="hidden"></div>
+          <div class="dash" id="famdash"></div>
+          <div id="famlist"></div>
+          <p class="small hidden" id="famnote"></p>
+        </section>
+      <section class="card" id="weather">
+          <h2><span class="lbl">الجو</span></h2>
+          <div class="sky day" id="sky">
+            <div class="sky-glow"></div>
+            <div class="clouds"><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i></div>
+            <div class="rainlayer"></div>
+            <div class="skyinfo">
+              <div class="sky-temp" id="sky-temp">—</div>
+              <div class="sky-cond" id="sky-cond">بجيب الجو…</div>
+              <div class="sky-place" id="sky-place"></div>
+            </div>
+          </div>
+          <dl class="facts">
+            <div><dt>بتمطر دلوقتي</dt><dd id="w-rain">—</dd></div>
+            <div><dt>الريح</dt><dd id="w-wind">—</dd></div>
+            <div><dt>خطر على التليفون</dt><dd id="w-risk">—</dd></div>
+          </dl>
+          <p class="small" id="w-src">الجو من Open-Meteo. لو مفيش نت، الشكل بيفضل على وقته من اليوم وبس.</p>
+        </section>
+      <details class="emailbox">
+        <summary>إيميل التنبيهات (اختياري)</summary>
+        <div>
+          <section class="card" id="acctgate">
+              <h2><span class="lbl">إيميل التنبيهات</span></h2>
+              <p>الإيميل هنا مش للدخول — الدخول بالكود اللي فوق. الإيميل بس عشان التنبيهات توصلك على بريدك، وتقدر تربط التليفونات بإيميلك لو حبيت.</p>
+              <div class="field">
+                <label class="vis" for="email">الإيميل</label>
+                <input id="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@example.com">
+              </div>
+              <div class="actions"><button class="btn btn-primary" id="sendcode">ابعتلي كود</button></div>
+              <div class="hidden" id="codewrap">
+                <div class="field">
+                  <label class="vis" for="code">الكود اللي وصلك</label>
+                  <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+                </div>
+                <div class="actions"><button class="btn btn-primary" id="verifycode">دخول</button></div>
+              </div>
+              <div class="note hidden" id="acctmsg"><span class="t">ملاحظة</span><p id="acctmsgtext"></p></div>
+            </section>
+          <section class="card hidden" id="acct">
+              <h2><span class="lbl">أجهزتك</span></h2>
+              <p id="acctwho"></p>
+              <div class="dash" id="dashbar"></div>
+              <div id="acctlist"></div>
+              <p class="small" id="imgcredit">صور الأجهزة من ويكيميديا كومنز. اللي ملوش صورة بيظهر برسمة تليفون بسيطة.</p>
+              <div class="field hidden" id="reqwrap">
+                <label class="vis" for="reqpass">كلمة السر بتاعت التطبيق</label>
+                <input id="reqpass" type="password" autocomplete="current-password" placeholder="كلمة السر">
+              </div>
+              <p class="small" id="reqnote">الدخول بالإيميل لوحده مش بيوريك مكان. المكان بيفتح بكلمة السر بتاعت التطبيق، والتليفون لازم يبعت إشارة جديدة عشان يظهر.</p>
+              <div class="actions"><button class="btn btn-soft hidden" id="logout">خروج</button></div>
+            </section>
+        </div>
+      </details>
+
+    </div>
+  </aside>
+</div>
+
+<script src="/js/index-3.js"></script>
+<script src="/js/index-4.js"></script>
+
+<script src="/js/index-5.js"></script>
+<script defer src="/leaflet.js"></script>
+<script defer src="/tiles.js"></script>
+<script defer src="/tracker.js"></script>
+</body>
+</html>

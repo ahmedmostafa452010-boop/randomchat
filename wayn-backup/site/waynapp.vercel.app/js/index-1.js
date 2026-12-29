@@ -1,0 +1,1 @@
+if(location.hash.indexOf("fam=")>-1||location.hash.indexOf("join=")>-1){location.replace("/app.html"+location.hash)}

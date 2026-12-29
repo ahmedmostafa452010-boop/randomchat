@@ -1,0 +1,21 @@
+HTTP/2 200 
+accept-ranges: bytes
+access-control-allow-origin: *
+age: 52861
+cache-control: public, max-age=0, must-revalidate
+content-disposition: inline
+content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://www.google.com https://drive.usercontent.google.com; connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://ntfy.sh https://script.google.com https://script.googleusercontent.com https://api.open-meteo.com; media-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; object-src 'none'
+content-type: text/html; charset=utf-8
+date: Tue, 29 Dec 2026 10:56:44 GMT
+etag: "b40ad7a7222ac5011575480703a4f95e"
+last-modified: Mon, 28 Dec 2026 20:15:42 GMT
+permissions-policy: geolocation=(self), camera=(), microphone=(), payment=()
+referrer-policy: no-referrer
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-vercel-cache: HIT
+x-vercel-id: pdx1::gnxkr-1798541804075-bcc0d714dc94
+content-length: 51418
+
