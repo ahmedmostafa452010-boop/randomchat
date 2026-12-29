@@ -36,6 +36,7 @@
     var partnerId = null;
     var me = null;
     var excerpt = [];
+    var statusTimer = null;
 
     async function ensureClient() {
       if (client) return client;
@@ -108,9 +109,13 @@
       if (out.state === 'chatting') {
         partnerId = out.partnerId || partnerId;
         await joinRoom(out.roomId);
-        onEvent('matched', { roomId: out.roomId, partnerId: partnerId });
+        onEvent('matched', {
+          roomId: out.roomId,
+          partnerId: partnerId,
+          remainingSeconds: out.remainingSeconds,
+        });
       } else {
-        onEvent('waiting', {});
+        onEvent('waiting', { position: out.position, nextFreeSeconds: out.nextFreeSeconds, waiting: out.waiting });
         pollForMatch();
       }
       return out;
@@ -129,7 +134,13 @@
             poll = null;
             partnerId = out.partnerId;
             await joinRoom(out.roomId);
-            onEvent('matched', { roomId: out.roomId, partnerId: partnerId });
+            onEvent('matched', {
+              roomId: out.roomId,
+              partnerId: partnerId,
+              remainingSeconds: out.remainingSeconds,
+            });
+          } else if (out) {
+            onEvent('waiting', { position: out.position, nextFreeSeconds: out.nextFreeSeconds, waiting: out.waiting });
           }
         } catch (err) {
           onEvent('error', { code: 'POLL_FAILED', message: err.message });

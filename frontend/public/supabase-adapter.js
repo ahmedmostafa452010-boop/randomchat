@@ -28,9 +28,21 @@
           fire('connect');
           fire('session:ready', { userId: me, state: 'idle' });
         } else if (kind === 'waiting') {
-          fire('queue:waiting', { position: 1, since: Date.now() });
+          fire('queue:waiting', {
+            position: payload.position,
+            nextFreeSeconds: payload.nextFreeSeconds,
+            waiting: payload.waiting,
+            since: Date.now(),
+          });
+        } else if (kind === 'remaining') {
+          fire('session:remaining', { seconds: payload.seconds });
         } else if (kind === 'matched') {
-          fire('chat:matched', { roomId: payload.roomId, partnerId: payload.partnerId, role: 'initiator' });
+          fire('chat:matched', {
+            roomId: payload.roomId,
+            partnerId: payload.partnerId,
+            remainingSeconds: payload.remainingSeconds,
+            role: 'initiator',
+          });
         } else if (kind === 'message') {
           fire('chat:message', { id: 'm' + payload.at, text: payload.text, at: payload.at, from: 'stranger' });
         } else if (kind === 'typing') {

@@ -116,6 +116,78 @@
     });
   }
 
+  /* ---------- waiting list + 30 minute countdown ---------- */
+  const waitingEl = document.getElementById('waiting');
+  const waitPositionEl = document.getElementById('wait-position');
+  const waitEtaEl = document.getElementById('wait-eta');
+  const waitCountEl = document.getElementById('wait-count');
+  const countdownEl = document.getElementById('countdown');
+  const cdTimeEl = document.getElementById('cd-time');
+  const cdFillEl = document.getElementById('cd-fill');
+  const SESSION_SECONDS = 1800;
+  let remaining = SESSION_SECONDS;
+  let ticker = null;
+
+  function fmtEta(seconds) {
+    if (!seconds || seconds <= 0) return 'الآن';
+    const m = Math.ceil(seconds / 60);
+    if (m <= 1) return 'أقل من دقيقة';
+    return m + ' دقيقة';
+  }
+
+  function showWaiting(info) {
+    if (!waitingEl) return;
+    stopCountdown();
+    waitingEl.hidden = false;
+    const empty = document.getElementById('chat-empty');
+    if (empty) empty.classList.add('hidden');
+    if (countdownEl) countdownEl.hidden = true;
+    if (waitPositionEl) waitPositionEl.textContent = '#' + (info && info.position ? info.position : 1);
+    if (waitEtaEl) waitEtaEl.textContent = fmtEta(info && info.nextFreeSeconds);
+    if (waitCountEl) waitCountEl.textContent = String((info && info.waiting) || 1);
+  }
+
+  function hideWaiting() {
+    if (waitingEl) waitingEl.hidden = true;
+  }
+
+  function paintCountdown() {
+    if (!cdTimeEl) return;
+    const m = Math.floor(remaining / 60);
+    const sec = remaining % 60;
+    cdTimeEl.textContent = m + ':' + String(sec).padStart(2, '0');
+    if (cdFillEl) cdFillEl.style.width = Math.max(0, (remaining / SESSION_SECONDS) * 100) + '%';
+    if (countdownEl) countdownEl.classList.toggle('low', remaining <= 120);
+  }
+
+  function startCountdown(seconds) {
+    remaining = Number.isFinite(seconds) && seconds > 0 ? seconds : SESSION_SECONDS;
+    if (countdownEl) countdownEl.hidden = false;
+    paintCountdown();
+    if (ticker) clearInterval(ticker);
+    ticker = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(ticker);
+        ticker = null;
+        remaining = 0;
+        paintCountdown();
+        log('النظام', 'خلصت الـ30 دقيقة، الجلسة انتهت', 'system');
+        hideWaiting();
+        if (countdownEl) countdownEl.hidden = true;
+        if (socket && socket.emit) socket.emit('chat:next', { adult: true });
+        return;
+      }
+      paintCountdown();
+    }, 1000);
+  }
+
+  function stopCountdown() {
+    if (ticker) clearInterval(ticker);
+    ticker = null;
+    if (countdownEl) countdownEl.hidden = true;
+  }
+
   /* Text-or-video choice, shown right after the 18+ gate. */
   const modeChoice = document.getElementById('modechoice');
   const videoNote = document.getElementById('video-note');
@@ -224,18 +296,28 @@
     socket.on('session:replaced', () => log('system', 'this session was opened somewhere else', 'error'));
 
     socket.on('queue:waiting', (payload) => {
+      showWaiting(payload);
       setState('queued');
       log('system', 'waiting in queue (position ' + payload.position + ')', 'system');
     });
 
     socket.on('chat:matched', (payload) => {
+      hideWaiting();
+      startCountdown(payload && payload.remainingSeconds);
       setState('chatting', payload.partnerId);
       log('system', 'matched with ' + payload.partnerId.slice(0, 8), 'system');
     });
 
     socket.on('chat:message', (payload) => log('stranger', payload.text));
 
+    socket.on('session:remaining', (payload) => {
+      if (payload && Number.isFinite(payload.seconds) && Math.abs(payload.seconds - remaining) > 2) {
+        remaining = payload.seconds;
+        paintCountdown();
+      }
+    });
     socket.on('chat:partner:left', (payload) => {
+      stopCountdown();
       setState('idle');
       log('system', 'stranger left (' + payload.reason + ')', 'system');
     });
@@ -263,7 +345,7 @@
       log('error', payload.code + (payload.message ? ': ' + payload.message : ''), 'error'),
     );
 
-    socket.on('chat:disconnected', () => setState('idle'));
+    socket.on('chat:disconnected', () => { stopCountdown(); setState('idle'); });
   }
 
   buttons.start.addEventListener('click', () => {

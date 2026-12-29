@@ -3,12 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Random EGY — دردشة عشوائية آمنة</title>
     <meta name="description" content="Random EGY — دردشة نصية عشوائية آمنة مع أشخاص جدد. بدون حساب." />
+    <title>Random EGY — دردشة عشوائية نصية مجانية بدون تسجيل</title>
+    <meta name="description" content="دردشة عشوائية مجانية بالعربي: اضغط شخص آخر واتكلم مع شخص جديد في ثواني. من غير تسجيل ومن غير حساب، مع إبلاغ وحجب وقواعد واضحة للبالغين 18+." />
+    <link rel="canonical" href="https://random-egy.vercel.app/" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="theme-color" content="#0b1226" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Random EGY" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:title" content="Random EGY — دردشة عشوائية نصية مجانية" />
+    <meta property="og:description" content="اتكلم مع شخص جديد في ثواني. مجاني، من غير تسجيل، 18+ فقط." />
+    <meta property="og:url" content="https://random-egy.vercel.app/" />
+    <meta property="og:image" content="https://random-egy.vercel.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Random EGY — دردشة عشوائية نصية مجانية" />
+    <meta name="twitter:description" content="اتكلم مع شخص جديد في ثواني. مجاني، من غير تسجيل، 18+ فقط." />
+    <meta name="twitter:image" content="https://random-egy.vercel.app/og.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=5" />
+    <link rel="stylesheet" href="/style.css?v=7" />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Organization","name":"Random EGY","alternateName":"راندوم إيجي","url":"https://random-egy.vercel.app/","logo":"https://random-egy.vercel.app/og.png","description":"دردشة عشوائية نصية مجانية بالعربي، من غير تسجيل."}
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Random EGY","url":"https://random-egy.vercel.app/","inLanguage":"ar","publisher":{"@type":"Organization","name":"Random EGY","url":"https://random-egy.vercel.app/"}}
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Random EGY","url":"https://random-egy.vercel.app/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Web","inLanguage":"ar","description":"دردشة عشوائية نصية: مطابقة فورية مع شخص جديد، إبلاغ وحجب، 18+ فقط.","offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Random EGY","url":"https://random-egy.vercel.app/"}}
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+      {"@type":"Question","name":"الدردشة العشوائية مجانية؟","acceptedAnswer":{"@type":"Answer","text":"أيوه، مجانية بالكامل ومن غير اشتراك."}},
+      {"@type":"Question","name":"محتاج حساب أو تسجيل؟","acceptedAnswer":{"@type":"Answer","text":"لأ. تفتح الصفحة، تأكد إنك 18+، وتختار دردشة نصية، وتبدأ فورًا."}},
+      {"@type":"Question","name":"فيه دردشة فيديو؟","acceptedAnswer":{"@type":"Answer","text":"الفيديو لسه مش متاح، وهو قريبًا. الدردشة النصية شغالة الآن."}},
+      {"@type":"Question","name":"إيه اللي بيحصل لو حد ضايقني؟","acceptedAnswer":{"@type":"Answer","text":"فيه زرار إبلاغ وحجب. الحجب يمنع إنكم تتقابلوا تاني، والإبلاغ بيحفظ آخر رسائل الجلسة 24 ساعة بس."}}
+    ]}
+    </script>
   </head>
   <body>
     <div class="glow glow-a" aria-hidden="true"></div>
@@ -92,12 +124,30 @@
           </div>
           <p class="chatcard-sub"><span aria-hidden="true">🛡</span> استمتع بالدردشة ولا تشارك معلوماتك الشخصية</p>
 
+          <div class="countdown" id="countdown" hidden>
+            <span class="cd-label">الوقت المتبقي</span>
+            <strong class="cd-time" id="cd-time">30:00</strong>
+            <span class="cd-bar"><i id="cd-fill"></i></span>
+          </div>
+
           <div class="chat-area">
             <div class="chat-empty" id="chat-empty">
               <div class="bubbles" aria-hidden="true"><span></span><span></span></div>
               <p>ابدأ المحادثة الآن</p>
               <span class="down-arrow" aria-hidden="true">↓</span>
             </div>
+            <div class="waiting" id="waiting" hidden>
+              <div class="waitring" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p class="wait-title">أنت في قائمة الانتظار</p>
+              <p class="wait-sub">بندوّر لك على شخص جديد دلوقتي</p>
+              <div class="waitstats">
+                <div class="waitstat"><small>ترتيبك</small><strong id="wait-position">#1</strong></div>
+                <div class="waitstat"><small>أقرب جلسة تفضى</small><strong id="wait-eta">الآن</strong></div>
+                <div class="waitstat"><small>ناس في الانتظار</small><strong id="wait-count">1</strong></div>
+              </div>
+              <p class="wait-note">أول ما جلسة تخلص، هنجيب لك شخص على طول.</p>
+            </div>
+
             <div class="log" id="log" aria-live="polite"></div>
           </div>
 
@@ -221,7 +271,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/app.js?v=10', function () {}); }
+        function startApp() { load('/app.js?v=12', function () {}); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

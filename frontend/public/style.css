@@ -17,6 +17,9 @@
 
 * { box-sizing: border-box; }
 
+/* the hidden attribute must win over the display rules below */
+[hidden] { display: none !important; }
+
 html, body { margin: 0; padding: 0; }
 
 body {
@@ -404,3 +407,40 @@ body.mode-text .controls-row { grid-template-columns: 1.05fr 1.6fr; }
 @media (max-width: 760px) {
   body.mode-text .controls-row { grid-template-columns: 1fr; }
 }
+
+/* ---------- countdown + waiting ---------- */
+.countdown {
+  display: flex; align-items: center; gap: 10px;
+  margin: 6px 0 10px; padding: 10px 14px; border-radius: 14px;
+  background: rgba(12, 20, 42, 0.9); border: 1px solid rgba(168, 85, 247, 0.35);
+}
+.cd-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.cd-time { font-size: 18px; font-weight: 900; color: #e9d5ff; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.cd-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(99, 102, 241, 0.2); overflow: hidden; }
+.cd-bar i { display: block; height: 100%; width: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #a855f7, #3b82f6); transition: width 1s linear; }
+.countdown.low .cd-time { color: #fca5a5; }
+.countdown.low .cd-bar i { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+.waiting { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 18px; gap: 4px; }
+.waitring { display: flex; gap: 8px; margin-bottom: 6px; }
+.waitring span {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: linear-gradient(140deg, #a855f7, #3b82f6);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.8);
+  animation: waitpulse 1.2s infinite ease-in-out;
+}
+.waitring span:nth-child(2) { animation-delay: 0.15s; }
+.waitring span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes waitpulse { 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(-6px); opacity: 1; } }
+.wait-title { margin: 4px 0 0; font-size: 17px; font-weight: 900; color: #f3e8ff; }
+.wait-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+.waitstats { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.waitstat {
+  min-width: 96px; padding: 9px 12px; border-radius: 12px;
+  background: rgba(124, 58, 237, 0.16); border: 1px solid rgba(168, 85, 247, 0.4);
+}
+.waitstat small { display: block; font-size: 10.5px; color: #b9a8e8; }
+.waitstat strong { display: block; font-size: 16px; font-weight: 900; color: #fff; }
+.wait-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
