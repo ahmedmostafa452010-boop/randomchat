@@ -93,6 +93,36 @@
       }
     }
 
+    /* Watchdog: while matched, ask the server every 10 seconds. This keeps the
+       caller's heartbeat alive, syncs the countdown to the server's remaining
+       time, and releases the user the moment the session ends on the server
+       (30 minute cap, partner gone, block). */
+    var watch = null;
+    function stopWatch() {
+      if (watch) clearInterval(watch);
+      watch = null;
+    }
+    function startWatch() {
+      stopWatch();
+      watch = setInterval(async function () {
+        if (!roomId) { stopWatch(); return; }
+        try {
+          var out = await rpc('chat_session_status');
+          if (out && out.state === 'chatting') {
+            if (Number.isFinite(out.remainingSeconds)) {
+              onEvent('remaining', { seconds: out.remainingSeconds });
+            }
+          } else if (out) {
+            var reason = out.lastEndReason || 'timeout';
+            stopWatch();
+            if (channel) { try { await client.removeChannel(channel); } catch (e) {} channel = null; }
+            roomId = null;
+            onEvent('partner-left', { reason: reason });
+          }
+        } catch (err) { /* a failed poll is not a reason to end the chat */ }
+      }, 10000);
+    }
+
     async function start() {
       await ensureClient();
       onEvent('ready', { userId: me });
@@ -109,6 +139,7 @@
       if (out.state === 'chatting') {
         partnerId = out.partnerId || partnerId;
         await joinRoom(out.roomId);
+        startWatch();
         onEvent('matched', {
           roomId: out.roomId,
           partnerId: partnerId,
@@ -134,6 +165,7 @@
             poll = null;
             partnerId = out.partnerId;
             await joinRoom(out.roomId);
+            startWatch();
             onEvent('matched', {
               roomId: out.roomId,
               partnerId: partnerId,
@@ -167,6 +199,7 @@
 
     async function disconnect() {
       stopPolling();
+      stopWatch();
       await ensureClient();
       if (channel) {
         await channel.send({ type: 'broadcast', event: 'leave', payload: {} });

@@ -319,7 +319,13 @@
     socket.on('chat:partner:left', (payload) => {
       stopCountdown();
       setState('idle');
-      log('system', 'stranger left (' + payload.reason + ')', 'system');
+      const why = payload && payload.reason === 'timeout'
+        ? 'انتهت الجلسة، رجعت لقائمة الانتظار'
+        : 'الشخص الآخر خرج من الشات';
+      log('النظام', why, 'system');
+      /* back to the waiting list right away, so the user is never left staring
+         at a dead chat window */
+      if (chatStarted && socket && socket.emit) socket.emit('chat:next', { adult: true });
     });
 
     socket.on('chat:partner:reconnecting', (payload) => {
