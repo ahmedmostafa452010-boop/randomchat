@@ -30,7 +30,9 @@ COPY --from=build /app/frontend ./frontend
 COPY --from=build /app/database/migrations ./database/migrations
 
 USER node
-EXPOSE 8080
+# Hugging Face Spaces routes to 7860 by default; docker-compose overrides PORT=8080.
+ENV PORT=7860
+EXPOSE 7860
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

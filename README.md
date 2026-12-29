@@ -1,3 +1,9 @@
+---
+title: Random chat
+sdk: docker
+app_port: 7860
+---
+
 # Random chat server
 
 An Omegle-style random chat backend: Node.js + TypeScript, Socket.IO, Redis-backed
@@ -21,6 +27,8 @@ phase 1 (text chat).
   - `memory` - one process, no external services (the free hosting mode)
 - Migrations, Dockerfile, docker-compose (Postgres + Redis + backend + Nginx), Render blueprint.
 - Test client at `/` (served by the API in development).
+
+The front matter above is what a Hugging Face Space reads to build this project as a Docker Space; GitHub shows it as a small table.
 
 ## Quick start (no Docker, single instance)
 
