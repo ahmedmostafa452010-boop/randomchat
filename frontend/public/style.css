@@ -385,3 +385,22 @@ body {
 }
 .videonote .mini { margin-inline-start: 8px; }
 @media (max-width: 560px) { .modebtns { grid-template-columns: 1fr; } }
+
+/* ---------- text-only mode: no video anywhere ---------- */
+body.mode-text .panel,
+body.mode-text .textonly-card,
+body.mode-text .chatcard-sub { display: none; }
+body.mode-text .stage { grid-template-columns: minmax(0, 1fr); }
+body.mode-text .chatcard {
+  grid-column: 1 / -1;
+  max-width: 980px; margin: 0 auto; width: 100%;
+  min-height: 60vh;
+}
+body.mode-text .chat-area { min-height: 46vh; }
+body.mode-text .log { font-size: 15px; }
+body.mode-text .controls-row { grid-template-columns: 1.05fr 1.6fr; }
+.mini.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+.mini.danger { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+@media (max-width: 760px) {
+  body.mode-text .controls-row { grid-template-columns: 1fr; }
+}

@@ -129,6 +129,7 @@
     if (chatStarted) return;
     chatStarted = true;
     localStorage.setItem('rc-mode', 'text');
+    document.body.classList.add('mode-text');
     if (modeChoice) modeChoice.hidden = true;
     if (socket && socket.start) socket.start();
   }

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/style.css?v=4" />
+    <link rel="stylesheet" href="/style.css?v=5" />
   </head>
   <body>
     <div class="glow glow-a" aria-hidden="true"></div>
@@ -56,8 +56,8 @@
             <button class="ctl" type="button" disabled title="الميكروفون قريبًا" aria-label="ميكروفون">🎙</button>
             <button class="ctl" type="button" disabled title="الكاميرا قريبًا" aria-label="كاميرا">🎥</button>
             <span class="spacer"></span>
-            <button class="ctl warn" id="report" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
-            <button class="ctl danger" id="block" type="button" disabled title="حجب" aria-label="حجب">✕</button>
+            <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
+            <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب">✕</button>
           </div>
         </article>
 
@@ -107,6 +107,8 @@
             <span class="spacer"></span>
             <button class="mini" id="start" type="button" disabled>ابدأ</button>
             <button class="mini" id="disconnect" type="button" disabled>إنهاء</button>
+            <button class="mini warn" id="report" type="button" disabled>إبلاغ</button>
+            <button class="mini danger" id="block" type="button" disabled>حجب</button>
           </div>
 
           <form class="composer" id="composer">
@@ -219,7 +221,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/app.js?v=9', function () {}); }
+        function startApp() { load('/app.js?v=10', function () {}); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);
