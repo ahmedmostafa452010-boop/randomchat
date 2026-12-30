@@ -43,6 +43,35 @@
     </script>
   </head>
   <body>
+  <svg class="iconsprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="i-home"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></g>
+      <g id="i-grid"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></g>
+      <g id="i-shield"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/></g>
+      <g id="i-help"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.1 1-1.1 1.7v.5M12 17.4h.01"/></g>
+      <g id="i-gear"><path d="M12 15.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8z"/><path d="M19.1 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></g>
+      <g id="i-globe"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></g>
+      <g id="i-chevron"><path d="M6 9l6 6 6-6"/></g>
+      <g id="i-down"><path d="M12 5v14M5 12l7 7 7-7"/></g>
+      <g id="i-chat"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></g>
+      <g id="i-video"><path d="M15 10.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3.5l6 3.5V7z"/></g>
+      <g id="i-mic"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></g>
+      <g id="i-next"><path d="M7 7h10l-3-3M17 7l-3 3M17 17H7l3 3M7 17l3-3"/></g>
+      <g id="i-x"><path d="M6 6l12 12M18 6L6 18"/></g>
+      <g id="i-flag"><path d="M5 21V4h9l2 3h4v7h-6l-2-3H5"/></g>
+      <g id="i-ban"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8"/></g>
+      <g id="i-send"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></g>
+      <g id="i-smile"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/></g>
+      <g id="i-expand"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></g>
+      <g id="i-warn"><path d="M12 3l9 17H3zM12 9v5M12 17.4h.01"/></g>
+      <g id="i-bolt"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></g>
+      <g id="i-people"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM22 20v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></g>
+      <g id="i-heart"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></g>
+      <g id="i-headphones"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></g>
+      <g id="i-play"><path d="M8 5l11 7-11 7z"/></g>
+    </defs>
+  </svg>
+
     <div id="connbanner" class="connbanner" hidden>
       <span id="connbanner-text">مش قادرين نجهز جلسة جديدة دلوقتي.</span>
       <button id="connbanner-retry" type="button">حاول تاني</button>
@@ -62,28 +91,28 @@
       </button>
 
       <nav class="mainnav" aria-label="التنقل">
-        <a class="nav-item active" href="/"><span aria-hidden="true">⌂</span> الرئيسية</a>
-        <a class="nav-item" href="#features"><span aria-hidden="true">▦</span> المميزات</a>
-        <a class="nav-item" href="/rules"><span aria-hidden="true">⛨</span> الخصوصية</a>
-        <a class="nav-item" href="/rules"><span aria-hidden="true">?</span> كيف يعمل؟</a>
-        <a class="nav-item" href="#settings"><span aria-hidden="true">⚙</span> الإعدادات</a>
+        <a class="nav-item active" href="/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg> الرئيسية</a>
+        <a class="nav-item" href="#features"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg> المميزات</a>
+        <a class="nav-item" href="/rules"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> الخصوصية</a>
+        <a class="nav-item" href="/rules"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg> كيف يعمل؟</a>
+        <a class="nav-item" href="#settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg> الإعدادات</a>
       </nav>
 
       <button class="lang" type="button" aria-label="اللغة">
-        <span aria-hidden="true">🌐</span> العربية <span aria-hidden="true">⌄</span>
+        <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> العربية <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg>
       </button>
     </header>
 
     <main class="layout">
       <section class="stage">
         <p class="vidnotice" id="vidnotice">
-          <span aria-hidden="true">⚠️</span>
+          <svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg>
           الشخص التاني يقدر يسجّل المكالمة أو يصوّر الشاشة. متبيّنش وشك ولا أي حاجة تعرّفك إلا لو مرتاح لكده.
         </p>
         <article class="panel" id="panel-you">
           <div class="panel-top">
             <span class="live" id="live-you"><i></i> غير متصل</span>
-            <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير">⤢</button>
+            <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
           </div>
           <div class="panel-body">
             <video class="vidsurface" id="vid-you" autoplay playsinline muted></video>
@@ -95,18 +124,18 @@
             </div>
           </div>
           <div class="panel-controls">
-            <button class="ctl" type="button" id="mic" disabled title="الميكروفون" aria-label="ميكروفون">🎙</button>
-            <button class="ctl" type="button" id="cam" disabled title="الكاميرا" aria-label="كاميرا">🎥</button>
+            <button class="ctl" type="button" id="mic" disabled title="الميكروفون" aria-label="ميكروفون"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+            <button class="ctl" type="button" id="cam" disabled title="الكاميرا" aria-label="كاميرا"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></button>
             <span class="spacer"></span>
-            <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
-            <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب">✕</button>
+            <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button>
+            <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب"><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg></button>
           </div>
         </article>
 
         <article class="panel" id="panel-stranger">
           <div class="panel-top">
             <span class="live" id="live-stranger"><i></i> غير متصل</span>
-            <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير">⤢</button>
+            <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
           </div>
           <div class="panel-body">
             <video class="vidsurface" id="vid-stranger" autoplay playsinline></video>
@@ -118,23 +147,23 @@
             </div>
           </div>
           <div class="panel-controls">
-            <button class="ctl" type="button" disabled title="الميكروفون" aria-label="ميكروفون">🎙</button>
-            <button class="ctl" type="button" disabled title="الكاميرا" aria-label="كاميرا">🎥</button>
+            <button class="ctl" type="button" disabled title="الميكروفون" aria-label="ميكروفون"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+            <button class="ctl" type="button" disabled title="الكاميرا" aria-label="كاميرا"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></button>
             <span class="spacer"></span>
-            <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
-            <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب">✕</button>
+            <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button>
+            <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب"><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg></button>
           </div>
         </article>
 
         <aside class="chatcard">
           <div class="chatcard-head">
-            <span class="chatcard-icon" aria-hidden="true">👥</span>
+            <span class="chatcard-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg></span>
             <div class="chatcard-title">
               <strong>أنت الآن تتحدث مع شخص عشوائي</strong>
             </div>
-            <span class="shuffle" aria-hidden="true">⇄</span>
+            <span class="shuffle" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></span>
           </div>
-          <p class="chatcard-sub"><span aria-hidden="true">🛡</span> استمتع بالدردشة ولا تشارك معلوماتك الشخصية</p>
+          <p class="chatcard-sub"><span aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span> استمتع بالدردشة ولا تشارك معلوماتك الشخصية</p>
 
           <div class="countdown" id="countdown" hidden>
             <span class="cd-label">الوقت المتبقي</span>
@@ -146,7 +175,7 @@
             <div class="chat-empty" id="chat-empty">
               <div class="bubbles" aria-hidden="true"><span></span><span></span></div>
               <p>ابدأ المحادثة الآن</p>
-              <span class="down-arrow" aria-hidden="true">↓</span>
+              <span class="down-arrow" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></span>
             </div>
             <div class="waiting" id="waiting" hidden>
               <div class="waitring" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -167,8 +196,8 @@
             <span class="pill" id="status">offline</span>
             <span class="muted" id="partner">لا يوجد شخص بعد</span>
             <span class="spacer"></span>
-            <button class="mini" id="mic2" type="button" hidden>🎙 الميكروفون</button>
-            <button class="mini" id="cam2" type="button" hidden>🎥 الكاميرا</button>
+            <button class="mini" id="mic2" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> الميكروفون</button>
+            <button class="mini" id="cam2" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg> الكاميرا</button>
             <button class="mini" id="start" type="button" disabled>ابدأ</button>
             <button class="mini" id="disconnect" type="button" disabled>إنهاء</button>
             <button class="mini warn" id="report" type="button" disabled>إبلاغ</button>
@@ -176,9 +205,9 @@
           </div>
 
           <form class="composer" id="composer">
-            <button class="emoji" type="button" aria-label="إيموجي" disabled>☺</button>
+            <button class="emoji" type="button" aria-label="إيموجي" disabled><svg class="ic" aria-hidden="true"><use href="#i-smile"/></svg></button>
             <input id="text" type="text" maxlength="2000" placeholder="اكتب رسالتك هنا ..." autocomplete="off" disabled />
-            <button class="send" id="send" type="submit" disabled aria-label="إرسال">➤</button>
+            <button class="send" id="send" type="submit" disabled aria-label="إرسال"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
           </form>
 
           <select id="reason" class="reason" aria-label="سبب الإبلاغ">
@@ -194,7 +223,7 @@
       <section class="controls-row">
         <div class="next-block">
           <button class="next-btn" id="next" type="button" disabled>
-            <span class="next-icon" aria-hidden="true">⇄</span>
+            <span class="next-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></span>
             <span class="next-text">
               <strong>شخص آخر</strong>
               <small id="next-sub">البحث عن شخص جديد...</small>
@@ -203,7 +232,7 @@
         </div>
 
         <div class="textonly-card">
-          <span class="textonly-icon" aria-hidden="true">💬</span>
+          <span class="textonly-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>
           <div class="textonly-text">
             <strong>شات نصي فقط</strong>
             <small id="textonly-sub">بدون فيديو</small>
@@ -213,21 +242,21 @@
           </button>
         </div>
         <div class="features" id="features">
-          <article class="feature"><span class="f-icon bolt" aria-hidden="true">⚡</span><strong>اتصال سريع</strong></article>
-          <article class="feature"><span class="f-icon shield" aria-hidden="true">🛡</span><strong>آمن ومجهول</strong></article>
-          <article class="feature"><span class="f-icon globe" aria-hidden="true">🌐</span><strong>متاح في كل مكان</strong></article>
-          <article class="feature"><span class="f-icon people" aria-hidden="true">👥</span><strong>ملايين المستخدمين</strong></article>
+          <article class="feature"><span class="f-icon bolt" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span><strong>اتصال سريع</strong></article>
+          <article class="feature"><span class="f-icon shield" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><strong>آمن ومجهول</strong></article>
+          <article class="feature"><span class="f-icon globe" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><strong>متاح في كل مكان</strong></article>
+          <article class="feature"><span class="f-icon people" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg></span><strong>ملايين المستخدمين</strong></article>
         </div>
       </section>
     </main>
 
     <footer class="footer" id="settings">
-      <div class="foot-left"><span aria-hidden="true">💜</span> Random EGY © 2026 <span class="sep">|</span> دردشة عشوائية آمنة وممتعة</div>
+      <div class="foot-left"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> Random EGY © 2026 <span class="sep">|</span> دردشة عشوائية آمنة وممتعة</div>
       <div class="foot-right">
         <span class="muted" id="stats">-</span>
         <span class="muted" id="me"></span>
         <span>تابعنا على:</span>
-        <span class="socials" aria-hidden="true">🎧 ▶ ✕</span>
+        <span class="socials" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-headphones"/></svg><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></span>
         <a class="rules-link" href="/rules">القواعد · 18+</a>
       </div>
     </footer>
@@ -239,12 +268,12 @@
         <p id="chooser-note" class="videonote" hidden>بنجهز الجلسة...</p>
         <div class="modebtns">
           <button id="choose-text" class="modebtn text" type="button">
-            <span class="modeicon" aria-hidden="true">💬</span>
+            <span class="modeicon" aria-hidden="true"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-chat"/></svg></span>
             <strong>دردشة نصية</strong>
             <small>ابدأ فورًا بالكتابة</small>
           </button>
           <button id="choose-video" class="modebtn video" type="button">
-            <span class="modeicon" aria-hidden="true">🎥</span>
+            <span class="modeicon" aria-hidden="true"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-video"/></svg></span>
             <strong>دردشة فيديو</strong>
             <small>صوت وصورة مع الشخص الآخر</small>
           </button>
@@ -284,7 +313,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/video-chat.js?v=3', function () { load('/app.js?v=21', function () {}); }); }
+        function startApp() { load('/video-chat.js?v=7', function () { load('/app.js?v=23', function () {}); }); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

@@ -469,12 +469,19 @@
         if (state === 'permission') { statusEl.textContent = 'بنطلب إذن الكاميرا'; statusEl.className = 'pill wait'; }
         else if (state === 'connecting') { statusEl.textContent = 'بنوصل الفيديو'; statusEl.className = 'pill wait'; }
         else if (state === 'connected') { statusEl.textContent = 'متصل الآن'; statusEl.className = 'pill on'; }
+        else if (state === 'recovering') { statusEl.textContent = 'بنحاول نرجّع الفيديو'; statusEl.className = 'pill wait'; }
         else if (state === 'failed') { statusEl.textContent = 'الفيديو اتقطع'; statusEl.className = 'pill wait'; }
       },
+      getRemoteElement: () => document.getElementById('vid-stranger'),
       onLocal: () => attachLocalPreview(),
       onRemote: ({ stream }) => {
         const v = document.getElementById('vid-stranger');
-        if (v) { v.srcObject = stream; v.classList.add('on'); }
+        if (v) {
+          v.srcObject = stream;
+          v.classList.add('on');
+          const started = v.play();
+          if (started && started.catch) started.catch(() => dbg('rtc', 'remote play blocked'));
+        }
         panelLive('stranger', true);
       },
       onMediaState: (st) => {

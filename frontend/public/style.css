@@ -586,3 +586,20 @@ main:not(.layout) > header h1 { margin: 0; font-size: 26px; color: #f3e8ff; }
   .rules { font-size: 13.5px; line-height: 1.85; }
   .rules h2 { font-size: 16.5px; }
 }
+
+/* ---------- inline SVG icons (no glyph font, no emoji) ---------- */
+.iconsprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ic {
+  width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -3px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  pointer-events: none;
+}
+.ic-lg { width: 26px; height: 26px; vertical-align: -5px; }
+.ctl .ic, .icon-ghost .ic { width: 20px; height: 20px; }
+.ctl .ic-lg, .modeicon .ic-lg { width: 26px; height: 26px; }
+.mini .ic, .emoji .ic, .send .ic { width: 16px; height: 16px; vertical-align: -3px; }
+.next-icon .ic, .textonly-icon .ic, .chatcard-icon .ic, .f-icon .ic { width: 20px; height: 20px; }
+.socials .ic { width: 15px; height: 15px; margin-inline-end: 6px; opacity: .75; }
+.nav-item .ic { width: 15px; height: 15px; margin-inline-end: 6px; vertical-align: -3px; }
+.lang .ic { width: 15px; height: 15px; }
+.foot-left .ic { color: #a855f7; }
