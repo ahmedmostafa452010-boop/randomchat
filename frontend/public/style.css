@@ -182,6 +182,7 @@ body {
 
 .chat-area {
   position: relative; flex: 1; min-height: 150px;
+  display: flex; flex-direction: column;
   border-radius: 16px; border: 1px dashed rgba(124, 92, 255, 0.25);
   background: rgba(8, 13, 28, 0.6);
   padding: 12px; overflow-y: auto;
@@ -210,6 +211,7 @@ body {
 .line.system .who, .line.system .body { color: #8f9ac0; font-size: 12.5px; }
 .line.error .who, .line.error .body { color: #fca5a5; }
 .line.mine .body { color: #c4b5fd; }
+.line.debug .who, .line.debug .body { color: #6b7794; font-size: 11.5px; }
 
 .statusline { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; font-size: 12px; }
 .pill { padding: 4px 10px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); border: 1px solid var(--line-soft); font-weight: 700; }
@@ -422,8 +424,8 @@ body.mode-text .controls-row { grid-template-columns: 1.05fr 1.6fr; }
 .countdown.low .cd-time { color: #fca5a5; }
 .countdown.low .cd-bar i { background: linear-gradient(90deg, #f87171, #ef4444); }
 
-.waiting { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 18px; gap: 4px; }
+.waiting { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 18px; gap: 4px; margin: auto; width: 100%; max-width: 520px; }
 .waitring { display: flex; gap: 8px; margin-bottom: 6px; }
 .waitring span {
   width: 12px; height: 12px; border-radius: 50%;
@@ -444,3 +446,37 @@ body.mode-text .controls-row { grid-template-columns: 1.05fr 1.6fr; }
 .waitstat small { display: block; font-size: 10.5px; color: #b9a8e8; }
 .waitstat strong { display: block; font-size: 16px; font-weight: 900; color: #fff; }
 .wait-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); }
+
+/* ---------- phone layout ---------- */
+@media (max-width: 560px) {
+  .chatcard { padding: 12px 12px 10px; border-radius: 18px; min-height: 0; }
+  .chatcard-title { font-size: 13.5px; }
+  .chatcard-sub { font-size: 11.5px; margin: 4px 0 0; }
+  .countdown { padding: 8px 10px; gap: 8px; margin: 4px 0 8px; }
+  .cd-label { font-size: 10.5px; }
+  .cd-time { font-size: 15px; }
+  .cd-bar { min-width: 36px; }
+  .chat-area { min-height: 46vh; padding: 10px; }
+  .waiting { padding: 12px 8px; gap: 5px; }
+  .waitring span { width: 10px; height: 10px; }
+  .wait-title { font-size: 16px; }
+  .wait-sub { font-size: 11.5px; }
+  .waitstats { gap: 6px; margin-top: 10px; width: 100%; }
+  .waitstat { flex: 1 1 0; min-width: 0; padding: 7px 4px; }
+  .waitstat small { font-size: 9.5px; line-height: 1.3; }
+  .waitstat strong { font-size: 14px; }
+  .wait-note { font-size: 10.5px; margin-top: 8px; }
+  .log { gap: 6px; }
+  .line { font-size: 13px; }
+  .statusline { flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .statusline .spacer { display: none; }
+  .mini { padding: 6px 9px; font-size: 11.5px; }
+  .composer { gap: 6px; }
+  .composer input { font-size: 14px; padding: 10px 12px; }
+  .next-btn { padding: 14px 16px; gap: 10px; }
+  .next-icon { font-size: 22px; }
+  .next-text strong { font-size: 20px; }
+  .next-text small { font-size: 11px; }
+  .stage { gap: 12px; }
+  .feature-card { padding: 12px; }
+}

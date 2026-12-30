@@ -24,6 +24,21 @@
   let state = 'offline';
   let adult = localStorage.getItem('rc-adult') === '1';
 
+  /* Technical lines (session ids, queue positions, transport errors) are for
+     development only. They render when the page is opened with ?debug=1 or
+     localStorage rc-debug = '1', and never for a normal visitor. */
+  const DEBUG = (() => {
+    try {
+      return localStorage.getItem('rc-debug') === '1' || /[?&]debug=1/.test(location.search);
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  function dbg(who, body) {
+    if (DEBUG) log(who, body, 'debug');
+  }
+
   function log(who, body, kind) {
     const line = document.createElement('div');
     line.className = 'line ' + (kind || '');
@@ -145,6 +160,7 @@
     if (waitPositionEl) waitPositionEl.textContent = '#' + (info && info.position ? info.position : 1);
     if (waitEtaEl) waitEtaEl.textContent = fmtEta(info && info.nextFreeSeconds);
     if (waitCountEl) waitCountEl.textContent = String((info && info.waiting) || 1);
+    if (logEl) logEl.innerHTML = '';
   }
 
   function hideWaiting() {
@@ -280,32 +296,32 @@
 
   function wireSocket() {
 
-    socket.on('connect', () => log('system', 'connected', 'system'));
+    socket.on('connect', () => dbg('system', 'connected'));
     socket.on('connect_error', (err) => {
-      log('error', 'connect failed: ' + err.message, 'error');
+      dbg('error', 'connect failed: ' + err.message);
       if (err.message === 'INVALID_TOKEN') localStorage.removeItem('rc-identity');
     });
     socket.on('disconnect', () => setState('offline'));
 
     socket.on('session:ready', (payload) => {
       setState(payload.state, payload.partnerId);
-      log('system', 'session ' + payload.userId.slice(0, 8) + ' ready (' + payload.state + ')', 'system');
+      dbg('system', 'session ' + payload.userId.slice(0, 8) + ' ready (' + payload.state + ')');
       if (!adult) requireAge();
     });
 
-    socket.on('session:replaced', () => log('system', 'this session was opened somewhere else', 'error'));
+    socket.on('session:replaced', () => dbg('system', 'this session was opened somewhere else'));
 
     socket.on('queue:waiting', (payload) => {
       showWaiting(payload);
       setState('queued');
-      log('system', 'waiting in queue (position ' + payload.position + ')', 'system');
+      dbg('system', 'waiting in queue (position ' + payload.position + ')');
     });
 
     socket.on('chat:matched', (payload) => {
       hideWaiting();
       startCountdown(payload && payload.remainingSeconds);
       setState('chatting', payload.partnerId);
-      log('system', 'matched with ' + payload.partnerId.slice(0, 8), 'system');
+      dbg('system', 'matched with ' + payload.partnerId.slice(0, 8));
     });
 
     socket.on('chat:message', (payload) => log('stranger', payload.text));
@@ -329,26 +345,26 @@
     });
 
     socket.on('chat:partner:reconnecting', (payload) => {
-      log('system', 'stranger lost connection, holding the chat for ' + Math.round(payload.graceMs / 1000) + 's', 'system');
+      dbg('system', 'stranger lost connection, holding the chat for ' + Math.round(payload.graceMs / 1000) + 's');
     });
 
-    socket.on('chat:partner:back', () => log('system', 'stranger reconnected', 'system'));
+    socket.on('chat:partner:back', () => dbg('system', 'stranger reconnected'));
     socket.on('chat:typing', (payload) => {
-      if (payload.typing) log('system', 'stranger is typing...', 'system');
+      if (payload.typing) dbg('system', 'stranger is typing...');
     });
 
     socket.on('chat:report:received', (payload) => {
       setState('idle');
-      log('system', 'report sent (' + payload.reportId.slice(0, 8) + '). The chat ended and the last messages are held for 24h.', 'system');
+      log('النظام', 'تم إرسال البلاغ. انتهت المحادثة وآخر الرسائل محفوظة 24 ساعة للمراجعة.', 'system');
     });
 
     socket.on('chat:blocked', () => {
       setState('idle');
-      log('system', 'blocked. You will not be matched with that person again.', 'system');
+      log('النظام', 'تم الحجب. مش هتتقابل مع الشخص ده تاني.', 'system');
     });
 
     socket.on('chat:error', (payload) =>
-      log('error', payload.code + (payload.message ? ': ' + payload.message : ''), 'error'),
+      dbg('error', payload.code + (payload.message ? ': ' + payload.message : '')),
     );
 
     socket.on('chat:disconnected', () => { stopCountdown(); setState('idle'); });
@@ -367,14 +383,14 @@
   buttons.report.addEventListener('click', () => {
     if (!socket) return;
     socket.emit('chat:report', { reason: reason.value }, (ack) => {
-      if (!ack || !ack.ok) log('error', 'report failed: ' + ((ack && ack.code) || 'unknown'), 'error');
+      if (!ack || !ack.ok) dbg('error', 'report failed: ' + ((ack && ack.code) || 'unknown'));
     });
   });
 
   buttons.block.addEventListener('click', () => {
     if (!socket) return;
     socket.emit('chat:block', {}, (ack) => {
-      if (!ack || !ack.ok) log('error', 'block failed: ' + ((ack && ack.code) || 'unknown'), 'error');
+      if (!ack || !ack.ok) dbg('error', 'block failed: ' + ((ack && ack.code) || 'unknown'));
     });
   });
 
@@ -384,12 +400,12 @@
     if (!text || !socket) return;
     socket.emit('chat:message', { text }, (ack) => {
       if (ack && ack.ok) {
-        log('you', text, 'me');
+        log('أنت', text, 'mine');
         input.value = '';
       } else if (ack && ack.code === 'MESSAGE_BLOCKED') {
-        log('error', 'message refused by the content filter', 'error');
+        log('تنبيه', 'الرسالة اترفضت من فلتر المحتوى', 'error');
       } else {
-        log('error', 'not delivered: ' + ((ack && ack.code) || 'unknown'), 'error');
+        dbg('error', 'not delivered: ' + ((ack && ack.code) || 'unknown'));
       }
     });
   });
@@ -409,7 +425,7 @@
     }
   }
 
-  connect().catch((err) => log('error', err.message, 'error'));
+  connect().catch((err) => dbg('error', err.message));
   refreshStats();
   setInterval(refreshStats, 5000);
   setState('offline');
