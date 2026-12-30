@@ -21,11 +21,15 @@ One to one audio and video between the two matched people. No media passes throu
 - STUN: `stun.l.google.com:19302` and `stun1.l.google.com:19302`. Public, free, no account.
 - TURN: Metered Open Relay (the free plan, no card on the account). The browser never holds the
   account secret: it asks our own endpoint, `GET /api/turn`, which returns the `iceServers` array.
-- `api/turn.js` keeps the Metered secret key in the Vercel environment (`METERED_SECRET_KEY`,
-  `METERED_DOMAIN`), creates one credential with a 48 hour expiry and reuses it for 24 hours.
-  Metered's own rules make that the right shape: a new credential can take up to two minutes to
-  propagate, and its expiry is a hard cutoff that also kills calls in progress, so it is created
-  well ahead of use and rotated at half its lifetime.
+- `api/turn.js` holds one static Metered credential's credential-scoped apiKey in the Vercel
+  environment (`METERED_TURN_API_KEY`, plus `METERED_DOMAIN`) and asks Metered for the `iceServers`
+  array. The page never sees the account secret key, only that one credential's relay username and
+  password.
+- It is static rather than minted per request on purpose: Metered says a new credential can take up
+  to two minutes to propagate, and its expiry is a hard cutoff that also kills calls in progress.
+  That was observed directly - a call using a credential created seconds earlier gathered no relay
+  candidate, and the same call worked two minutes later. Rotation is a manual step: create a new
+  credential, update `METERED_TURN_API_KEY`, redeploy.
 - If Metered is unreachable, or the free allowance is spent, the endpoint answers with STUN only
   and the call still tries a direct connection. A call never fails because of the relay endpoint.
 - The free plan is hard-capped at 500 MB a month and the account has no payment method, so relay

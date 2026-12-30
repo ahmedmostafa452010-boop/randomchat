@@ -20,8 +20,10 @@ It touches auth, runs a real database read and calls `chat_purge_reports()` (whi
 | Vercel | Hobby: static + functions + 2 daily crons, ~100 GB bandwidth | Pro $20/mo per seat |
 | Metered TURN (Open Relay free) | 500 MB/month relayed, hard-capped, no card on file | Growth $99/mo for 150 GB |
 
-The TURN secret key lives in the Vercel environment as `METERED_SECRET_KEY` (plus `METERED_DOMAIN`)
-and in the vault; the page only ever sees short-lived credentials from `/api/turn`.
+The credential-scoped TURN apiKey lives in the Vercel environment as `METERED_TURN_API_KEY` (plus
+`METERED_DOMAIN`); the account secret key (`METERED_SECRET_KEY`) stays there and in the vault, used
+only to create or rotate credentials, and the page only ever sees one credential's relay username
+and password.
 
 The first wall is concurrent connections, not storage.
 
