@@ -81,6 +81,10 @@
       channel.on('broadcast', { event: 'leave' }, function () {
         onEvent('partner-left', {});
       });
+      channel.on('broadcast', { event: 'rtc' }, function (payload) {
+        var msg = payload.payload || {};
+        onEvent('rtc', { kind: msg.kind, data: msg.data });
+      });
       var status = await new Promise(function (resolve) {
         channel.subscribe(function (state, err) {
           if (state === 'SUBSCRIBED' || state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') {
@@ -93,7 +97,7 @@
       }
     }
 
-    /* Watchdog: while matched, ask the server every 10 seconds. This keeps the
+    /* Watchdog: while matched, ask the server every 5 seconds. This keeps the
        caller's heartbeat alive, syncs the countdown to the server's remaining
        time, and releases the user the moment the session ends on the server
        (30 minute cap, partner gone, block). */
@@ -120,7 +124,7 @@
             onEvent('partner-left', { reason: reason });
           }
         } catch (err) { /* a failed poll is not a reason to end the chat */ }
-      }, 10000);
+      }, 5000);
     }
 
     async function start() {
@@ -131,7 +135,16 @@
 
     async function next() {
       await ensureClient();
-      var out = await rpc('chat_join_queue');
+      /* tell the partner we are leaving before we drop the room, so their side
+         ends the call at once instead of waiting for the next status poll */
+      if (channel) {
+        try { await channel.send({ type: 'broadcast', event: 'leave', payload: {} }); } catch (e) {}
+        try { await client.removeChannel(channel); } catch (e) {}
+        channel = null;
+      }
+      stopWatch();
+      roomId = null;
+      var out = await rpc('chat_next');
       if (!out || out.ok === false) {
         onEvent('error', out || {});
         return out;
@@ -183,6 +196,13 @@
     function stopPolling() {
       if (poll) clearInterval(poll);
       poll = null;
+    }
+
+    /* WebRTC signalling: same room channel, no media through the server. */
+    async function signal(kind, data) {
+      if (!channel) return false;
+      await channel.send({ type: 'broadcast', event: 'rtc', payload: { kind: kind, data: data } });
+      return true;
     }
 
     async function send(text) {
@@ -240,6 +260,7 @@
       disconnect: disconnect,
       report: report,
       block: block,
+      signal: signal,
       get roomId() { return roomId; },
       get partnerId() { return partnerId; },
       get userId() { return me; },

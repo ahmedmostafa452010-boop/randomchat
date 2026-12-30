@@ -37,7 +37,7 @@
     {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
       {"@type":"Question","name":"الدردشة العشوائية مجانية؟","acceptedAnswer":{"@type":"Answer","text":"أيوه، مجانية بالكامل ومن غير اشتراك."}},
       {"@type":"Question","name":"محتاج حساب أو تسجيل؟","acceptedAnswer":{"@type":"Answer","text":"لأ. تفتح الصفحة، تأكد إنك 18+، وتختار دردشة نصية، وتبدأ فورًا."}},
-      {"@type":"Question","name":"فيه دردشة فيديو؟","acceptedAnswer":{"@type":"Answer","text":"الفيديو لسه مش متاح، وهو قريبًا. الدردشة النصية شغالة الآن."}},
+      {"@type":"Question","name":"فيه دردشة فيديو؟","acceptedAnswer":{"@type":"Answer","text":"أيوه، فيه دردشة فيديو عشوائية بالصوت والصورة، ومجانية. لو رفضت إذن الكاميرا بتكمل بالشات النصي."}},
       {"@type":"Question","name":"إيه اللي بيحصل لو حد ضايقني؟","acceptedAnswer":{"@type":"Answer","text":"فيه زرار إبلاغ وحجب. الحجب يمنع إنكم تتقابلوا تاني، والإبلاغ بيحفظ آخر رسائل الجلسة 24 ساعة بس."}}
     ]}
     </script>
@@ -78,15 +78,17 @@
             <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير">⤢</button>
           </div>
           <div class="panel-body">
+            <video class="vidsurface" id="vid-you" autoplay playsinline muted></video>
+            <span class="vidbadge" id="badge-you" hidden></span>
             <div class="soon">
-              <span class="soon-badge">قريبًا</span>
-              <p class="soon-title">الفيديو قريبًا</p>
-              <p class="soon-note">الدردشة النصية تعمل الآن</p>
+              <span class="soon-badge">أنت</span>
+              <p class="soon-title">كاميرتك</p>
+              <p class="soon-note">تظهر هنا بعد المطابقة</p>
             </div>
           </div>
           <div class="panel-controls">
-            <button class="ctl" type="button" disabled title="الميكروفون قريبًا" aria-label="ميكروفون">🎙</button>
-            <button class="ctl" type="button" disabled title="الكاميرا قريبًا" aria-label="كاميرا">🎥</button>
+            <button class="ctl" type="button" id="mic" disabled title="الميكروفون" aria-label="ميكروفون">🎙</button>
+            <button class="ctl" type="button" id="cam" disabled title="الكاميرا" aria-label="كاميرا">🎥</button>
             <span class="spacer"></span>
             <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
             <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب">✕</button>
@@ -99,15 +101,17 @@
             <button class="icon-ghost" type="button" title="تكبير" aria-label="تكبير">⤢</button>
           </div>
           <div class="panel-body">
+            <video class="vidsurface" id="vid-stranger" autoplay playsinline></video>
+            <span class="vidbadge" id="badge-stranger" hidden></span>
             <div class="soon">
-              <span class="soon-badge">قريبًا</span>
+              <span class="soon-badge">الشخص الآخر</span>
               <p class="soon-title">فيديو الشخص الآخر</p>
-              <p class="soon-note">تكلّم معه بالنص الآن</p>
+              <p class="soon-note">بيظهر هنا أول ما يتوصل</p>
             </div>
           </div>
           <div class="panel-controls">
-            <button class="ctl" type="button" disabled title="الميكروفون قريبًا" aria-label="ميكروفون">🎙</button>
-            <button class="ctl" type="button" disabled title="الكاميرا قريبًا" aria-label="كاميرا">🎥</button>
+            <button class="ctl" type="button" disabled title="الميكروفون" aria-label="ميكروفون">🎙</button>
+            <button class="ctl" type="button" disabled title="الكاميرا" aria-label="كاميرا">🎥</button>
             <span class="spacer"></span>
             <button class="ctl warn" type="button" disabled title="إبلاغ" aria-label="إبلاغ">!</button>
             <button class="ctl danger" type="button" disabled title="حجب" aria-label="حجب">✕</button>
@@ -155,6 +159,8 @@
             <span class="pill" id="status">offline</span>
             <span class="muted" id="partner">لا يوجد شخص بعد</span>
             <span class="spacer"></span>
+            <button class="mini" id="mic2" type="button" hidden>🎙 الميكروفون</button>
+            <button class="mini" id="cam2" type="button" hidden>🎥 الكاميرا</button>
             <button class="mini" id="start" type="button" disabled>ابدأ</button>
             <button class="mini" id="disconnect" type="button" disabled>إنهاء</button>
             <button class="mini warn" id="report" type="button" disabled>إبلاغ</button>
@@ -231,13 +237,9 @@
           <button id="choose-video" class="modebtn video" type="button">
             <span class="modeicon" aria-hidden="true">🎥</span>
             <strong>دردشة فيديو</strong>
-            <small>قريبًا</small>
+            <small>صوت وصورة مع الشخص الآخر</small>
           </button>
         </div>
-        <p id="video-note" class="videonote" hidden>
-          الفيديو لسه مش متاح. تقدر تبدأ دلوقتي بالدردشة النصية، ونبلّغك أول ما الفيديو يشتغل.
-          <button id="video-to-text" class="mini" type="button">ابدأ بالدردشة النصية</button>
-        </p>
       </div>
     </div>
 
@@ -271,7 +273,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/app.js?v=12', function () {}); }
+        function startApp() { load('/video-chat.js', function () { load('/app.js?v=13', function () {}); }); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

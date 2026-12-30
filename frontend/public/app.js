@@ -152,6 +152,7 @@
 
   function showWaiting(info) {
     if (!waitingEl) return;
+    stopVideo();
     stopCountdown();
     waitingEl.hidden = false;
     const empty = document.getElementById('chat-empty');
@@ -213,11 +214,12 @@
     if (modeChoice) modeChoice.hidden = false;
   }
 
-  function startChat() {
+  function startChat(mode) {
     if (chatStarted) return;
     chatStarted = true;
-    localStorage.setItem('rc-mode', 'text');
-    document.body.classList.add('mode-text');
+    const chosen = mode === 'video' ? 'video' : 'text';
+    localStorage.setItem('rc-mode', chosen);
+    applyMode(chosen);
     if (modeChoice) modeChoice.hidden = true;
     if (socket && socket.start) socket.start();
   }
@@ -225,14 +227,9 @@
   const chooseText = document.getElementById('choose-text');
   const chooseVideo = document.getElementById('choose-video');
   const videoToText = document.getElementById('video-to-text');
-  if (chooseText) chooseText.addEventListener('click', startChat);
-  if (videoToText) videoToText.addEventListener('click', startChat);
-  if (chooseVideo) {
-    chooseVideo.addEventListener('click', () => {
-      if (videoNote) videoNote.hidden = false;
-      log('النظام', 'الفيديو قريبًا - الدردشة النصية متاحة الآن', 'system');
-    });
-  }
+  if (chooseText) chooseText.addEventListener('click', () => startChat('text'));
+  if (videoToText) videoToText.addEventListener('click', () => startChat('text'));
+  if (chooseVideo) chooseVideo.addEventListener('click', () => startChat('video'));
 
   el('confirm-age').addEventListener('click', () => {
     adult = true;
@@ -281,8 +278,9 @@
         key: window.__SUPABASE_KEY__,
       });
       wireSocket();
-      /* The visitor picks text or video first; only text queues for a partner. */
-      if (localStorage.getItem('rc-mode') === 'text') startChat();
+      /* The visitor picks text or video first; both queue for a partner. */
+      const storedMode = localStorage.getItem('rc-mode');
+      if (storedMode === 'text' || storedMode === 'video') startChat(storedMode);
       else showModeChoice();
       return;
     }
@@ -293,6 +291,132 @@
     socket = io(BACKEND || undefined, { auth: { token: identity.token }, transports: ['websocket', 'polling'] });
     wireSocket();
   }
+
+  /* ---------- video mode ---------- */
+  let video = null;
+  let videoMode = false;
+  let currentPartnerId = null;
+
+  function applyMode(mode) {
+    videoMode = mode === 'video';
+    document.body.classList.toggle('mode-video', videoMode);
+    document.body.classList.toggle('mode-text', !videoMode);
+    ['mic', 'cam'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = !videoMode;
+    });
+    ['mic2', 'cam2'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) { b.hidden = !videoMode; b.disabled = !videoMode; }
+    });
+  }
+
+  function panelLive(which, on) {
+    const body = document.querySelector('#panel-' + which + ' .panel-body');
+    if (body) body.classList.toggle('live', !!on);
+  }
+
+  function badge(id, text) {
+    const b = document.getElementById(id);
+    if (!b) return;
+    if (text) { b.textContent = text; b.hidden = false; } else { b.hidden = true; }
+  }
+
+  function stopVideo() {
+    if (video) video.stop();
+    video = null;
+    ['vid-you', 'vid-stranger'].forEach((id) => {
+      const v = document.getElementById(id);
+      if (v) { v.srcObject = null; v.classList.remove('on'); }
+    });
+    panelLive('you', false);
+    panelLive('stranger', false);
+    badge('badge-you', null);
+    badge('badge-stranger', null);
+    ['mic', 'mic2', 'cam', 'cam2'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.classList.remove('off');
+    });
+  }
+
+  function mediaFallback(code, message) {
+    stopVideo();
+    applyMode('text');
+    localStorage.setItem('rc-mode', 'text');
+    setState('chatting', currentPartnerId || undefined);
+    const denied = code && String(code).indexOf('NotAllowed') !== -1;
+    log('النظام', denied
+      ? 'مش مسموح بالكاميرا أو الميكروفون. كملنا بالشات النصي.'
+      : 'مش قادرين نفتح الكاميرا. كملنا بالشات النصي.', 'system');
+    dbg('system', 'media: ' + (code || '') + ' ' + (message || ''));
+  }
+
+  async function startVideo(partnerId) {
+    if (!videoMode || !window.createVideoChat) return;
+    const myId = socket && socket.userId ? socket.userId() : null;
+    const iAmInitiator = !!(myId && partnerId && String(myId) < String(partnerId));
+    dbg('rtc', 'ids me=' + String(myId).slice(0, 8) + ' partner=' + String(partnerId).slice(0, 8) + ' init=' + iAmInitiator);
+    video = window.createVideoChat({
+      signal: (kind, data) => {
+        dbg('rtc', 'out ' + kind);
+        if (socket && socket.emit) socket.emit('rtc:signal', { kind: kind, data: data });
+      },
+      onStatus: (state) => {
+        if (state === 'permission') { statusEl.textContent = 'بنطلب إذن الكاميرا'; statusEl.className = 'pill wait'; }
+        else if (state === 'connecting') { statusEl.textContent = 'بنوصل الفيديو'; statusEl.className = 'pill wait'; }
+        else if (state === 'connected') { statusEl.textContent = 'متصل الآن'; statusEl.className = 'pill on'; }
+        else if (state === 'failed') { statusEl.textContent = 'الفيديو اتقطع'; statusEl.className = 'pill wait'; }
+      },
+      onRemote: ({ stream }) => {
+        const v = document.getElementById('vid-stranger');
+        if (v) { v.srcObject = stream; v.classList.add('on'); }
+        panelLive('stranger', true);
+      },
+      onMediaState: (st) => {
+        const notes = [];
+        if (st.cam === false) notes.push('الكاميرا مقفولة');
+        if (st.mic === false) notes.push('الميكروفون مكتوم');
+        badge('badge-stranger', notes.join(' · '));
+      },
+      onError: (code, msg) => {
+        /* only a camera or microphone problem sends the user back to text; a
+           signalling hiccup is retried instead of silently downgrading them */
+        if (String(code || '').indexOf('MEDIA_') === 0) mediaFallback(code, msg);
+        else { statusEl.textContent = 'بنحاول نوصل الفيديو'; statusEl.className = 'pill wait'; dbg('rtc', code + ' ' + (msg || '')); }
+      },
+    });
+    if (DEBUG) window.__rcVideo = video;
+    const ok = await video.start(iAmInitiator);
+    if (ok) {
+      const v = document.getElementById('vid-you');
+      if (v) { v.srcObject = video.localStream(); v.classList.add('on'); }
+      panelLive('you', true);
+    }
+  }
+
+  function mediaButtons() {
+    return [document.getElementById('mic'), document.getElementById('mic2')];
+  }
+  function cameraButtons() {
+    return [document.getElementById('cam'), document.getElementById('cam2')];
+  }
+  function markOff(buttons, off) {
+    buttons.forEach((b) => { if (b) b.classList.toggle('off', off); });
+  }
+  function toggleMic() {
+    if (!video) return;
+    const on = !video.state().mic;
+    video.setMic(on);
+    markOff(mediaButtons(), !on);
+  }
+  function toggleCam() {
+    if (!video) return;
+    const on = !video.state().cam;
+    video.setCam(on);
+    markOff(cameraButtons(), !on);
+  }
+  mediaButtons().forEach((b) => b && b.addEventListener('click', toggleMic));
+  cameraButtons().forEach((b) => b && b.addEventListener('click', toggleCam));
 
   function wireSocket() {
 
@@ -320,9 +444,17 @@
     socket.on('chat:matched', (payload) => {
       hideWaiting();
       startCountdown(payload && payload.remainingSeconds);
+      currentPartnerId = payload && payload.partnerId;
       setState('chatting', payload.partnerId);
       dbg('system', 'matched with ' + payload.partnerId.slice(0, 8));
+      if (videoMode) startVideo(payload && payload.partnerId);
     });
+
+    socket.on('rtc:signal', (payload) => {
+      dbg('rtc', 'in ' + (payload && payload.kind));
+      if (video && payload) video.handle(payload.kind, payload.data);
+    });
+    if (DEBUG) window.__rcSocket = socket;
 
     socket.on('chat:message', (payload) => log('stranger', payload.text));
 
@@ -354,11 +486,13 @@
     });
 
     socket.on('chat:report:received', (payload) => {
+      stopVideo();
       setState('idle');
       log('النظام', 'تم إرسال البلاغ. انتهت المحادثة وآخر الرسائل محفوظة 24 ساعة للمراجعة.', 'system');
     });
 
     socket.on('chat:blocked', () => {
+      stopVideo();
       setState('idle');
       log('النظام', 'تم الحجب. مش هتتقابل مع الشخص ده تاني.', 'system');
     });

@@ -11,7 +11,7 @@ import { REPORT_REASONS } from '../database/repositories/moderation';
 import { userRoom } from '../config/constants';
 import { logger } from '../backend/logger';
 import { checkMessage, filterMessage } from './content-filter';
-import { firstIssue, messageSchema, sanitizeText, typingSchema } from './validate';
+import { firstIssue, messageSchema, rtcSignalSchema, sanitizeText, typingSchema } from './validate';
 import type { AckFn } from './events';
 
 export interface HandlerDeps {
@@ -28,7 +28,7 @@ export interface HandlerDeps {
   excerptMessages: number;
 }
 
-type GuardScope = 'action' | 'message' | 'typing' | 'report';
+type GuardScope = 'action' | 'message' | 'typing' | 'report' | 'rtc';
 
 export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: HandlerDeps): void {
   const { engine, limiter, connections, repo, moderation, buffer } = deps;
@@ -51,6 +51,8 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
         ? { capacity: deps.limits.msgRateBurst, refillPerSec: deps.limits.msgRatePerSec }
         : scope === 'typing'
           ? { capacity: 10, refillPerSec: 2 }
+          : scope === 'rtc'
+            ? { capacity: 240, refillPerSec: 30 }
           : scope === 'report'
             ? { capacity: 5, refillPerSec: 5 / 60 }
             : { capacity: deps.limits.actionRateBurst, refillPerSec: deps.limits.actionRatePerMin / 60 };
@@ -274,6 +276,29 @@ export function registerChatHandlers(socket: ChatSocket, io: ChatServer, deps: H
       io.to(userRoom(session.partnerId)).emit('chat:typing', { typing: parsed.data.typing });
     } catch (err) {
       logger.debug({ err, userId }, 'chat:typing failed');
+    }
+  });
+
+  /* WebRTC signalling: the server relays SDP and ICE between the two people
+     in a room and never sees or stores any media. */
+  socket.on('rtc:signal', async (payload, ack?: AckFn) => {
+    try {
+      await ready();
+      const parsed = rtcSignalSchema.safeParse(payload);
+      if (!parsed.success) return ack?.({ ok: false, code: 'BAD_PAYLOAD' });
+      if (!(await guard('rtc'))) return;
+
+      const session = await engine.getSession(userId);
+      if (!session || session.state !== 'chatting' || !session.partnerId) {
+        return ack?.({ ok: false, code: 'NO_SESSION' });
+      }
+      io.to(userRoom(session.partnerId)).emit('rtc:signal', {
+        kind: parsed.data.kind,
+        data: parsed.data.data,
+      });
+      ack?.({ ok: true });
+    } catch (err) {
+      logger.debug({ err, userId }, 'rtc:signal failed');
     }
   });
 

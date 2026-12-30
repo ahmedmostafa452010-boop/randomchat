@@ -22,6 +22,7 @@ export interface ClientToServerEvents {
   'chat:typing': (payload: { typing?: boolean }) => void;
   'chat:report': (payload: { reason?: ReportReasonWire; note?: string }, ack?: AckFn) => void;
   'chat:block': (payload: unknown, ack?: AckFn) => void;
+  'rtc:signal': (payload: { kind?: string; data?: unknown }, ack?: AckFn) => void;
 }
 
 export interface ServerToClientEvents {
@@ -40,6 +41,7 @@ export interface ServerToClientEvents {
   }) => void;
   'chat:message': (payload: { id: string; text: string; at: number; from: 'stranger' }) => void;
   'chat:typing': (payload: { typing: boolean }) => void;
+  'rtc:signal': (payload: { kind: string; data: unknown }) => void;
   'chat:partner:left': (payload: { reason: string; roomId?: string }) => void;
   'chat:partner:reconnecting': (payload: { graceMs: number }) => void;
   'chat:partner:back': (payload: { roomId?: string }) => void;

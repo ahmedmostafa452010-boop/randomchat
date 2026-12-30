@@ -53,6 +53,8 @@
           fire('chat:report:received', { reportId: payload.reportId });
         } else if (kind === 'blocked') {
           fire('chat:blocked', {});
+        } else if (kind === 'rtc') {
+          fire('rtc:signal', { kind: payload.kind, data: payload.data });
         } else if (kind === 'error') {
           fire('chat:error', { code: payload.code || 'ERROR', message: payload.message });
         }
@@ -90,6 +92,8 @@
             } else if (event === 'chat:block') {
               await chat.block();
               ack(cb, { ok: true });
+            } else if (event === 'rtc:signal') {
+              await chat.signal(payload && payload.kind, payload && payload.data);
             }
           } catch (err) {
             fire('chat:error', { code: 'TRANSPORT', message: err.message });
@@ -98,6 +102,7 @@
         };
         void run();
       },
+      userId: function () { return chat.userId; },
       close: function () { void chat.disconnect(); },
     };
   }

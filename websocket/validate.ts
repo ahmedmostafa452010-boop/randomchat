@@ -13,6 +13,11 @@ export const messageSchema = z.object({
   clientId: z.string().max(64).optional(),
 });
 
+export const rtcSignalSchema = z.object({
+  kind: z.enum(['ready', 'offer', 'answer', 'ice', 'mediastate']),
+  data: z.unknown().optional(),
+});
+
 export const typingSchema = z.object({
   typing: z.boolean(),
 });
