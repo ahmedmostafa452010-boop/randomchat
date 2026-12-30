@@ -1,78 +1,56 @@
-/* TURN credentials for the video calls, minted here so the account secret
- * never reaches a browser.
+/* TURN credentials for the video calls, served from here so the account
+ * secret never reaches a browser.
  *
  * GET /api/turn -> { iceServers: [...] }
  *
- * The Metered secret key lives in the Vercel environment, never in the page.
- * Metered's own guidance shapes the rest: a brand new credential can take up
- * to two minutes to propagate, and its expiry is a hard cutoff that also hits
- * calls already in progress. So one credential is created with a 48 hour
- * expiry and reused for 24 hours, which keeps propagation off the call path
- * and leaves at least a day of validity for anyone holding it.
+ * How this is set up on Metered (free plan, no card on the account):
+ *   - one static TURN credential named "random-egy-web-static";
+ *   - its credential-scoped apiKey lives in the Vercel environment as
+ *     METERED_TURN_API_KEY and in the vault. That key only reads that one
+ *     credential, so it cannot touch the account;
+ *   - this endpoint asks Metered for the iceServers array and hands it to the
+ *     page. The relay username/password the page receives belong to that one
+ *     credential and can only ever spend the free relay allowance, which is
+ *     hard-capped at 500 MB a month with no payment method behind it.
  *
- * The free plan is hard-capped (500 MB a month, no card on the account), so
- * this can never bill anyone: past the cap the relay simply stops and calls
- * fall back to a direct connection.
+ * Why a static credential rather than minting one per request: Metered says a
+ * new credential can take up to two minutes to propagate, and its expiry is a
+ * hard cutoff that also kills calls in progress. Minting on demand would put
+ * that propagation window on the call path, so the credential is created ahead
+ * of time and rotated by hand (create a new one, update METERED_TURN_API_KEY,
+ * redeploy) instead.
+ *
+ * If Metered is unreachable or the allowance is spent, this answers with STUN
+ * only: a call then tries a direct connection and never fails because of us.
  */
 const DOMAIN = process.env.METERED_DOMAIN || 'https://randomegy.metered.live';
-const SECRET = process.env.METERED_SECRET_KEY || '';
+const TURN_API_KEY = process.env.METERED_TURN_API_KEY || '';
 
-const CREDENTIAL_TTL_SECONDS = 48 * 3600;
-const ROTATE_AFTER_MS = 24 * 3600 * 1000;
+/* Vercel caches this at the edge, so the page's request rarely reaches the
+   function and Metered is not called on every page load. */
 const CACHE_HEADERS = 'public, max-age=1800, s-maxage=1800';
 
-/* Used when Metered is unreachable or the free allowance is spent: calls still
-   work between anyone who can connect directly. */
 const STUN_ONLY = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
 ];
 
-let cached = { ice: null, createdAt: 0 };
-
-async function createCredential() {
-  const created = await fetch(
-    DOMAIN + '/api/v1/turn/credential?secretKey=' + encodeURIComponent(SECRET),
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ expiryInSeconds: CREDENTIAL_TTL_SECONDS, label: 'random-egy-web' }),
-    },
-  );
-  if (!created.ok) throw new Error('create ' + created.status);
-  const credential = await created.json();
-  if (!credential || !credential.apiKey) throw new Error('create: no apiKey');
-
-  /* The array comes from Metered so the relay hosts stay theirs to change. */
-  const servers = await fetch(DOMAIN + '/api/v1/turn/credentials?apiKey=' + encodeURIComponent(credential.apiKey));
-  if (!servers.ok) throw new Error('ice ' + servers.status);
-  const ice = await servers.json();
-  if (!Array.isArray(ice) || !ice.length) throw new Error('ice: empty');
-  return ice;
-}
-
-async function currentIce() {
-  const fresh = cached.ice && Date.now() - cached.createdAt < ROTATE_AFTER_MS;
-  if (fresh) return { ice: cached.ice, cached: true };
-  const ice = await createCredential();
-  cached = { ice, createdAt: Date.now() };
-  return { ice, cached: false };
-}
-
 module.exports = async function handler(req, res) {
-  if (!SECRET) {
+  if (!TURN_API_KEY) {
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.status(200).json({ iceServers: STUN_ONLY, relay: false, reason: 'not_configured' });
     return;
   }
   try {
-    const { ice, cached: wasCached } = await currentIce();
+    const response = await fetch(
+      DOMAIN + '/api/v1/turn/credentials?apiKey=' + encodeURIComponent(TURN_API_KEY),
+    );
+    if (!response.ok) throw new Error('metered ' + response.status);
+    const ice = await response.json();
+    if (!Array.isArray(ice) || !ice.length) throw new Error('metered: empty list');
     res.setHeader('Cache-Control', CACHE_HEADERS);
-    res.status(200).json({ iceServers: ice, relay: true, cached: wasCached });
+    res.status(200).json({ iceServers: ice, relay: true });
   } catch (err) {
-    /* Never break a call because the relay is unavailable: hand back STUN and
-       let the browsers try to connect directly. */
-    cached = { ice: null, createdAt: 0 };
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.status(200).json({ iceServers: STUN_ONLY, relay: false, reason: String((err && err.message) || err) });
   }
