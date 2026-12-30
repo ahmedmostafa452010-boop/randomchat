@@ -216,13 +216,40 @@
 
   function startChat(mode) {
     if (chatStarted) return;
-    chatStarted = true;
     const chosen = mode === 'video' ? 'video' : 'text';
     localStorage.setItem('rc-mode', chosen);
     applyMode(chosen);
-    if (modeChoice) modeChoice.hidden = true;
+    /* the chooser stays until the session is actually ready: a dead tap that
+       silently hides the screen is the worst possible feedback */
+    setChooserBusy(true);
     if (socket && socket.start) socket.start();
+    else showConnBanner('مش قادرين نجهز الجلسة دلوقتي. اضغط حاول تاني.');
   }
+
+  function setChooserBusy(busy) {
+    ['choose-text', 'choose-video'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = !!busy;
+    });
+    const note = document.getElementById('chooser-note');
+    if (note) { note.hidden = !busy; }
+  }
+
+  function showConnBanner(text) {
+    const bar = document.getElementById('connbanner');
+    const label = document.getElementById('connbanner-text');
+    if (label && text) label.textContent = text;
+    if (bar) bar.hidden = false;
+    setChooserBusy(false);
+  }
+
+  function hideConnBanner() {
+    const bar = document.getElementById('connbanner');
+    if (bar) bar.hidden = true;
+  }
+
+  const retryBtn = document.getElementById('connbanner-retry');
+  if (retryBtn) retryBtn.addEventListener('click', () => location.reload());
 
   const chooseText = document.getElementById('choose-text');
   const chooseVideo = document.getElementById('choose-video');
@@ -428,6 +455,10 @@
     socket.on('disconnect', () => setState('offline'));
 
     socket.on('session:ready', (payload) => {
+      chatStarted = true;
+      hideConnBanner();
+      setChooserBusy(false);
+      if (modeChoice) modeChoice.hidden = true;
       setState(payload.state, payload.partnerId);
       dbg('system', 'session ' + payload.userId.slice(0, 8) + ' ready (' + payload.state + ')');
       if (!adult) requireAge();
@@ -497,9 +528,14 @@
       log('النظام', 'تم الحجب. مش هتتقابل مع الشخص ده تاني.', 'system');
     });
 
-    socket.on('chat:error', (payload) =>
-      dbg('error', payload.code + (payload.message ? ': ' + payload.message : '')),
-    );
+    socket.on('chat:error', (payload) => {
+      dbg('error', payload.code + (payload.message ? ': ' + payload.message : ''));
+      const code = String((payload && payload.code) || '');
+      if (code === 'TRANSPORT' || code === 'CHANNEL_ERROR' || code === 'CHANNEL_TIMED_OUT') {
+        chatStarted = false;
+        showConnBanner('مش قادرين نجهز جلسة جديدة دلوقتي. اضغط حاول تاني.');
+      }
+    });
 
     socket.on('chat:disconnected', () => { stopCountdown(); setState('idle'); });
   }
