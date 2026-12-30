@@ -82,6 +82,11 @@
               ack(cb, { ok: true });
             } else if (event === 'chat:message') {
               var text = payload && payload.text ? String(payload.text) : '';
+              var verdict = global.RCFilter ? global.RCFilter.checkMessage(text) : { allowed: true };
+              if (!verdict.allowed) {
+                ack(cb, { ok: false, code: 'MESSAGE_BLOCKED', message: verdict.message });
+                return;
+              }
               var sent = await chat.send(text);
               ack(cb, { ok: sent, id: 'm' + Date.now() });
             } else if (event === 'chat:typing') {

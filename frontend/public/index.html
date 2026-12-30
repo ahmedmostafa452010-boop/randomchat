@@ -76,6 +76,10 @@
 
     <main class="layout">
       <section class="stage">
+        <p class="vidnotice" id="vidnotice">
+          <span aria-hidden="true">⚠️</span>
+          الشخص التاني يقدر يسجّل المكالمة أو يصوّر الشاشة. متبيّنش وشك ولا أي حاجة تعرّفك إلا لو مرتاح لكده.
+        </p>
         <article class="panel" id="panel-you">
           <div class="panel-top">
             <span class="live" id="live-you"><i></i> غير متصل</span>
@@ -265,6 +269,7 @@
     </div>
 
     <script src="/config.js"></script>
+    <script src="/content-filter.js"></script>
     <script>
       /* Load whichever transport the config names, then start the client.
          supabase = no server, the browser talks to Supabase directly.
@@ -278,7 +283,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/video-chat.js', function () { load('/app.js?v=13', function () {}); }); }
+        function startApp() { load('/video-chat.js', function () { load('/app.js?v=14', function () {}); }); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

@@ -573,7 +573,7 @@
         log('أنت', text, 'mine');
         input.value = '';
       } else if (ack && ack.code === 'MESSAGE_BLOCKED') {
-        log('تنبيه', 'الرسالة اترفضت من فلتر المحتوى', 'error');
+        log('تنبيه', (ack && ack.message) || 'الرسالة اترفضت من فلتر المحتوى', 'error');
       } else {
         dbg('error', 'not delivered: ' + ((ack && ack.code) || 'unknown'));
       }

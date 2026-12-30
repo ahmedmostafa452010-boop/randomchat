@@ -34,6 +34,16 @@ const PROFANITY = [
   'kike',
   'spic',
   'chink',
+  // Egyptian Arabic, the language most sessions are actually in.
+  'كسم',
+  'كسمك',
+  'كسمه',
+  'كسمها',
+  'كسمهم',
+  'خرا',
+  'خول',
+  'حقير',
+  'وسخ',
 ];
 
 const SEXUAL = [
@@ -67,6 +77,31 @@ const SEXUAL = [
   'dildo',
   'condom',
   'hookup',
+  'سكس',
+  'جنس',
+  'جنسي',
+  'عرص',
+  'شرموط',
+  'شرموطة',
+  'قحبة',
+  'نيك',
+  'نياك',
+  'طيز',
+  'طيزك',
+  'كس',
+  'كسك',
+  'كسها',
+  'كس ام',
+  'كس امك',
+  'زب',
+  'زبك',
+  'زبي',
+  'زبه',
+  'بزاز',
+  'عاهرة',
+  'لواط',
+  'سحاق',
+  'شهواني',
 ];
 
 const MINOR = [
@@ -86,6 +121,17 @@ const MINOR = [
   'schoolboy',
   'little girl',
   'little boy',
+  'طفل',
+  'طفلة',
+  'اطفال',
+  'قاصر',
+  'قاصرة',
+  'تحت السن',
+  'مراهق',
+  'مراهقة',
+  'بنت صغيرة',
+  'ولد صغير',
+  'عيل صغير',
 ];
 
 /** Collapses the cheap obfuscations people actually use. */
@@ -98,15 +144,22 @@ function normalize(text: string): string {
     .replace(/[4@]/g, 'a')
     .replace(/[5$]/g, 's')
     .replace(/[7]/g, 't')
-    .replace(/[^a-z\s]/g, ' ')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\u0624/g, '\u0648')
+    .replace(/\u0626/g, '\u064A')
+    .replace(/[^\p{L}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
+/** Whole-word match on a space-padded normalized string (works for Arabic too). */
 function hits(text: string, words: string[]): string | undefined {
+  const padded = ` ${text} `;
   for (const word of words) {
-    const pattern = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-    if (pattern.test(text)) return word;
+    if (padded.includes(` ${normalize(word)} `)) return word;
   }
   return undefined;
 }
