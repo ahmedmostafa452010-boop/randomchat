@@ -17,6 +17,7 @@
     var onRemote = opts.onRemote || function () {};
     var onError = opts.onError || function () {};
     var onMediaState = opts.onMediaState || function () {};
+    var onLocal = opts.onLocal || function () {};
 
     var pc = null;
     var local = null;
@@ -130,13 +131,14 @@
       }
     }
 
-    async function start(isInitiator) {
+    /* Camera and mic only: this runs the moment video mode is picked, so the
+       person sees their own preview while they sit in the queue. */
+    async function prepare() {
       if (!supported()) {
         onError('UNSUPPORTED', 'المتصفح ده مش بيدعم مكالمات الفيديو');
         return false;
       }
-      initiator = !!isInitiator;
-      polite = !initiator;
+      if (local && local.getTracks().some(function (t) { return t.readyState === 'live'; })) return true;
       onStatus('permission');
       try {
         local = await navigator.mediaDevices.getUserMedia({
@@ -147,6 +149,21 @@
         onError('MEDIA_' + ((err && err.name) || 'ERROR'), (err && err.message) || '');
         return false;
       }
+      onLocal({ stream: local });
+      onStatus('preview');
+      return true;
+    }
+
+    async function start(isInitiator) {
+      if (!supported()) {
+        onError('UNSUPPORTED', 'المتصفح ده مش بيدعم مكالمات الفيديو');
+        return false;
+      }
+      initiator = !!isInitiator;
+      polite = !initiator;
+      answered = false;
+      pendingIce = [];
+      if (!(await prepare())) return false;
       build();
       onStatus('connecting');
       signal('ready', {});
@@ -168,6 +185,21 @@
       return camOn;
     }
 
+    /* End the call but keep the camera and the preview alive. */
+    function reset() {
+      clearInterval(offerTimer);
+      offerTimer = null;
+      answered = false;
+      pendingIce = [];
+      if (pc) { try { pc.close(); } catch (e) {} }
+      pc = null;
+      remote = null;
+      micOn = true;
+      camOn = true;
+      if (local) local.getTracks().forEach(function (t) { t.enabled = true; });
+      onStatus(local ? 'preview' : 'idle');
+    }
+
     function stop() {
       clearInterval(offerTimer);
       offerTimer = null;
@@ -183,6 +215,8 @@
     }
 
     return {
+      prepare: prepare,
+      reset: reset,
       start: start,
       handle: handle,
       stop: stop,

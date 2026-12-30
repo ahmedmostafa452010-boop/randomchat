@@ -159,7 +159,7 @@
           remainingSeconds: out.remainingSeconds,
         });
       } else {
-        onEvent('waiting', { position: out.position, nextFreeSeconds: out.nextFreeSeconds, waiting: out.waiting });
+        onEvent('waiting', { position: out.position, nextFreeSeconds: out.nextFreeSeconds, waiting: out.waiting, estimate: out.estimate });
         pollForMatch();
       }
       return out;
@@ -185,7 +185,7 @@
               remainingSeconds: out.remainingSeconds,
             });
           } else if (out) {
-            onEvent('waiting', { position: out.position, nextFreeSeconds: out.nextFreeSeconds, waiting: out.waiting });
+            onEvent('waiting', { position: out.position, nextFreeSeconds: out.nextFreeSeconds, waiting: out.waiting, estimate: out.estimate });
           }
         } catch (err) {
           onEvent('error', { code: 'POLL_FAILED', message: err.message });

@@ -32,6 +32,7 @@
             position: payload.position,
             nextFreeSeconds: payload.nextFreeSeconds,
             waiting: payload.waiting,
+            estimate: payload.estimate,
             since: Date.now(),
           });
         } else if (kind === 'remaining') {

@@ -113,8 +113,8 @@
             <span class="vidbadge" id="badge-stranger" hidden></span>
             <div class="soon">
               <span class="soon-badge">الشخص الآخر</span>
-              <p class="soon-title">فيديو الشخص الآخر</p>
-              <p class="soon-note">بيظهر هنا أول ما يتوصل</p>
+              <p class="soon-title" id="soon-title">فيديو الشخص الآخر</p>
+              <p class="soon-note" id="soon-note">بيظهر هنا أول ما يتوصل</p>
             </div>
           </div>
           <div class="panel-controls">
@@ -150,14 +150,14 @@
             </div>
             <div class="waiting" id="waiting" hidden>
               <div class="waitring" aria-hidden="true"><span></span><span></span><span></span></div>
-              <p class="wait-title">أنت في قائمة الانتظار</p>
-              <p class="wait-sub">بندوّر لك على شخص جديد دلوقتي</p>
+              <p class="wait-title" id="wait-title">أنت في قائمة الانتظار</p>
+              <p class="wait-sub" id="wait-sub">بندوّر لك على شخص جديد دلوقتي</p>
               <div class="waitstats">
                 <div class="waitstat"><small>ترتيبك</small><strong id="wait-position">#1</strong></div>
-                <div class="waitstat"><small>أقرب جلسة تفضى</small><strong id="wait-eta">الآن</strong></div>
+                <div class="waitstat" id="wait-eta-stat"><small>أقرب جلسة تفضى</small><strong id="wait-eta">الآن</strong></div>
                 <div class="waitstat"><small>ناس في الانتظار</small><strong id="wait-count">1</strong></div>
               </div>
-              <p class="wait-note">أول ما جلسة تخلص، هنجيب لك شخص على طول.</p>
+              <p class="wait-note" id="wait-note">أول ما جلسة تخلص، هنجيب لك شخص على طول.</p>
             </div>
 
             <div class="log" id="log" aria-live="polite"></div>
@@ -283,7 +283,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/video-chat.js', function () { load('/app.js?v=14', function () {}); }); }
+        function startApp() { load('/video-chat.js?v=2', function () { load('/app.js?v=18', function () {}); }); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

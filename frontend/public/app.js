@@ -152,20 +152,70 @@
 
   function showWaiting(info) {
     if (!waitingEl) return;
-    stopVideo();
+    /* in video mode the camera stays on while queueing, so the panel is alive
+       from the first tap; only the call itself is torn down */
+    if (videoMode) resetVideoCall(); else stopVideo();
     stopCountdown();
     waitingEl.hidden = false;
     const empty = document.getElementById('chat-empty');
     if (empty) empty.classList.add('hidden');
     if (countdownEl) countdownEl.hidden = true;
     if (waitPositionEl) waitPositionEl.textContent = '#' + (info && info.position ? info.position : 1);
-    if (waitEtaEl) waitEtaEl.textContent = fmtEta(info && info.nextFreeSeconds);
     if (waitCountEl) waitCountEl.textContent = String((info && info.waiting) || 1);
+
+    /* The estimate has to be honest. With nothing running there is no "nearest
+       free session", so say that instead of printing الآن. */
+    const est = info && info.estimate;
+    const etaStat = document.getElementById('wait-eta-stat');
+    const note = document.getElementById('wait-note');
+    const sub = document.getElementById('wait-sub');
+    const title = document.getElementById('wait-title');
+    if (est === 'alone') {
+      if (etaStat) etaStat.hidden = true;
+      if (title) title.textContent = 'أنت أول واحد في الطابور';
+      if (sub) sub.textContent = 'مفيش حد تاني على الموقع دلوقتي';
+      if (note) note.textContent = 'أول ما حد يدخل، هتتوصل بيه على طول. سيب الصفحة مفتوحة.';
+    } else if (est === 'searching') {
+      if (etaStat) etaStat.hidden = true;
+      if (title) title.textContent = 'أنت في قائمة الانتظار';
+      if (sub) sub.textContent = 'في حد تاني مستني معاك دلوقتي';
+      if (note) note.textContent = 'أول ما جلسة تفضى، واحد منكم هيتوصل على طول.';
+    } else {
+      if (etaStat) etaStat.hidden = false;
+      if (waitEtaEl) waitEtaEl.textContent = fmtEta(info && info.nextFreeSeconds);
+      if (title) title.textContent = 'أنت في قائمة الانتظار';
+      if (sub) sub.textContent = 'بندوّر لك على شخص جديد دلوقتي';
+      if (note) note.textContent = 'أول ما جلسة تخلص، هنجيب لك شخص على طول.';
+    }
+    /* On a phone the waiting card sits below the fold in video mode, so the
+       same honest line also goes inside the empty partner panel. */
+    const soonTitle = document.getElementById('soon-title');
+    const soonNote = document.getElementById('soon-note');
+    if (soonTitle && soonNote) {
+      if (est === 'alone') {
+        soonTitle.textContent = 'مفيش حد متاح دلوقتي';
+        soonNote.textContent = 'أنت أول واحد في الطابور، وأول ما حد يدخل هيتوصل هنا.';
+      } else if (est === 'searching') {
+        soonTitle.textContent = 'بندوّر لك على شخص';
+        soonNote.textContent = 'في حد تاني مستني معاك، هيتوصل هنا أول ما جلسة تفضى.';
+      } else {
+        const eta = fmtEta(info && info.nextFreeSeconds);
+        soonTitle.textContent = 'فيديو الشخص الآخر';
+        soonNote.textContent = eta === 'الآن'
+          ? 'أقرب جلسة تفضى حالًا، استنى ثانية'
+          : 'أقرب جلسة تفضى بعد ' + eta;
+      }
+    }
     if (logEl) logEl.innerHTML = '';
   }
 
   function hideWaiting() {
     if (waitingEl) waitingEl.hidden = true;
+    /* the empty partner panel goes back to its neutral text on a match */
+    const soonTitle = document.getElementById('soon-title');
+    const soonNote = document.getElementById('soon-note');
+    if (soonTitle) soonTitle.textContent = 'فيديو الشخص الآخر';
+    if (soonNote) soonNote.textContent = 'بيظهر هنا أول ما يتوصل';
   }
 
   function paintCountdown() {
@@ -222,6 +272,7 @@
     /* the chooser stays until the session is actually ready: a dead tap that
        silently hides the screen is the worst possible feedback */
     setChooserBusy(true);
+    if (chosen === 'video') void prepareVideoPreview();
     if (socket && socket.start) socket.start();
     else showConnBanner('مش قادرين نجهز الجلسة دلوقتي. اضغط حاول تاني.');
   }
@@ -367,10 +418,12 @@
   }
 
   function mediaFallback(code, message) {
+    const wasChatting = state === 'chatting';
     stopVideo();
     applyMode('text');
     localStorage.setItem('rc-mode', 'text');
-    setState('chatting', currentPartnerId || undefined);
+    if (wasChatting) setState('chatting', currentPartnerId || undefined);
+    else setState(state === 'offline' ? 'offline' : 'queued');
     const denied = code && String(code).indexOf('NotAllowed') !== -1;
     log('النظام', denied
       ? 'مش مسموح بالكاميرا أو الميكروفون. كملنا بالشات النصي.'
@@ -378,11 +431,14 @@
     dbg('system', 'media: ' + (code || '') + ' ' + (message || ''));
   }
 
-  async function startVideo(partnerId) {
-    if (!videoMode || !window.createVideoChat) return;
-    const myId = socket && socket.userId ? socket.userId() : null;
-    const iAmInitiator = !!(myId && partnerId && String(myId) < String(partnerId));
-    dbg('rtc', 'ids me=' + String(myId).slice(0, 8) + ' partner=' + String(partnerId).slice(0, 8) + ' init=' + iAmInitiator);
+  function attachLocalPreview() {
+    if (!video || !video.localStream()) return;
+    const v = document.getElementById('vid-you');
+    if (v) { v.srcObject = video.localStream(); v.classList.add('on'); }
+    panelLive('you', true);
+  }
+
+  function createVideoInstance() {
     video = window.createVideoChat({
       signal: (kind, data) => {
         dbg('rtc', 'out ' + kind);
@@ -394,6 +450,7 @@
         else if (state === 'connected') { statusEl.textContent = 'متصل الآن'; statusEl.className = 'pill on'; }
         else if (state === 'failed') { statusEl.textContent = 'الفيديو اتقطع'; statusEl.className = 'pill wait'; }
       },
+      onLocal: () => attachLocalPreview(),
       onRemote: ({ stream }) => {
         const v = document.getElementById('vid-stranger');
         if (v) { v.srcObject = stream; v.classList.add('on'); }
@@ -413,12 +470,37 @@
       },
     });
     if (DEBUG) window.__rcVideo = video;
+    return video;
+  }
+
+  /* Ask for the camera as soon as video mode is picked, so the panel is alive
+     while the person waits instead of staying dark until a match. */
+  async function prepareVideoPreview() {
+    if (!videoMode || !window.createVideoChat) return false;
+    if (!video) createVideoInstance();
+    const ok = await video.prepare();
+    if (ok) attachLocalPreview();
+    return ok;
+  }
+
+  /* Back to the queue in video mode: end the call, keep the camera. */
+  function resetVideoCall() {
+    if (video) video.reset();
+    attachLocalPreview();
+    badge('badge-stranger', null);
+    panelLive('stranger', false);
+    const v = document.getElementById('vid-stranger');
+    if (v) { v.srcObject = null; v.classList.remove('on'); }
+  }
+
+  async function startVideo(partnerId) {
+    if (!videoMode || !window.createVideoChat) return;
+    const myId = socket && socket.userId ? socket.userId() : null;
+    const iAmInitiator = !!(myId && partnerId && String(myId) < String(partnerId));
+    dbg('rtc', 'ids me=' + String(myId).slice(0, 8) + ' partner=' + String(partnerId).slice(0, 8) + ' init=' + iAmInitiator);
+    if (!video) createVideoInstance();
     const ok = await video.start(iAmInitiator);
-    if (ok) {
-      const v = document.getElementById('vid-you');
-      if (v) { v.srcObject = video.localStream(); v.classList.add('on'); }
-      panelLive('you', true);
-    }
+    if (ok) attachLocalPreview();
   }
 
   function mediaButtons() {
