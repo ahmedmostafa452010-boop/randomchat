@@ -283,7 +283,7 @@
           el.onerror = next;
           document.head.appendChild(el);
         }
-        function startApp() { load('/video-chat.js?v=2', function () { load('/app.js?v=18', function () {}); }); }
+        function startApp() { load('/video-chat.js?v=3', function () { load('/app.js?v=18', function () {}); }); }
         if (stage === 'supabase') {
           load('/supabase-chat.js', function () {
             load('/supabase-adapter.js', startApp);

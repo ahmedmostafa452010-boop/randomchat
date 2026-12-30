@@ -11,14 +11,29 @@ One to one audio and video between the two matched people. No media passes throu
 - `video-chat.js` owns the peer connection; `app.js` wires it to the page and to the transport.
 
 ## Media and privacy
-- `getUserMedia` is called only after a match, and only when the visitor picked video.
+- `getUserMedia` is called as soon as the visitor picks video, so their own preview shows while
+  they wait in the queue; the same camera is reused when a partner arrives, with no second prompt.
 - If the camera or microphone is refused, the user gets an Arabic message and continues the same session as text.
 - Mic and camera can be switched off at any time; the other side sees "الميكروفون مكتوم" / "الكاميرا مقفولة".
 - Every track is stopped when the session ends: Next, Disconnect, block, report, the partner leaving, or the 30 minute cap. A 5 second status poll ends the call within five seconds of the server ending the session.
 
 ## ICE
 - STUN: `stun.l.google.com:19302` and `stun1.l.google.com:19302`. Public, free, no account.
-- No TURN server is configured. Users behind symmetric NAT or strict corporate networks will fail to connect. A TURN server is the fix; Cloudflare Realtime TURN has a free tier (1 TB/month) but needs a Cloudflare account, and Twilio/Metered are paid.
+- TURN: Metered Open Relay (the free plan, no card on the account). The browser never holds the
+  account secret: it asks our own endpoint, `GET /api/turn`, which returns the `iceServers` array.
+- `api/turn.js` keeps the Metered secret key in the Vercel environment (`METERED_SECRET_KEY`,
+  `METERED_DOMAIN`), creates one credential with a 48 hour expiry and reuses it for 24 hours.
+  Metered's own rules make that the right shape: a new credential can take up to two minutes to
+  propagate, and its expiry is a hard cutoff that also kills calls in progress, so it is created
+  well ahead of use and rotated at half its lifetime.
+- If Metered is unreachable, or the free allowance is spent, the endpoint answers with STUN only
+  and the call still tries a direct connection. A call never fails because of the relay endpoint.
+- The free plan is hard-capped at 500 MB a month and the account has no payment method, so relay
+  usage cannot turn into a bill. Past the cap the relay stops and calls fall back to direct.
+- Vercel caches the endpoint response for 30 minutes at the edge, so the function is not called on
+  every page load.
+- Verified: two Chrome profiles forced onto `iceTransportPolicy: 'relay'` connect with audio and
+  video both ways, which is the strict-NAT case TURN exists for.
 
 ## Testing
 `/workspace/rtc-test/` holds puppeteer scripts that drive two real Chrome profiles with fake media devices. They verify: connection state reaches `connected` on both sides, remote video renders at 640x480, mic/camera toggles reach the partner, Next ends the call for both, report and block stop the local camera, the denied-camera fallback, and the phone layout.

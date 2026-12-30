@@ -10,6 +10,31 @@
     { urls: 'stun:stun1.l.google.com:19302' },
   ];
 
+  /* The relay list (STUN + TURN) comes from our own endpoint, which holds the
+     TURN account secret server-side. If it is unavailable, or the free relay
+     allowance is spent, calls still try a direct connection on STUN alone. */
+  var iceServers = STUN;
+  var icePromise = null;
+  var relayAvailable = false;
+
+  function loadIce() {
+    if (icePromise) return icePromise;
+    icePromise = fetch('/api/turn', { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && Array.isArray(data.iceServers) && data.iceServers.length) {
+          var extra = STUN.filter(function (s) {
+            return !data.iceServers.some(function (x) { return x.urls === s.urls; });
+          });
+          iceServers = data.iceServers.concat(extra);
+          relayAvailable = !!data.relay;
+        }
+        return iceServers;
+      })
+      .catch(function () { return iceServers; });
+    return icePromise;
+  }
+
   function createVideoChat(opts) {
     opts = opts || {};
     var signal = opts.signal || function () {};
@@ -35,7 +60,7 @@
     }
 
     function build() {
-      pc = new RTCPeerConnection({ iceServers: STUN });
+      pc = new RTCPeerConnection({ iceServers: iceServers });
       local.getTracks().forEach(function (track) { pc.addTrack(track, local); });
 
       pc.onicecandidate = function (e) {
@@ -151,6 +176,7 @@
       }
       onLocal({ stream: local });
       onStatus('preview');
+      await loadIce();
       return true;
     }
 
@@ -232,6 +258,8 @@
           cam: camOn,
           hasLocal: !!local,
           hasRemote: !!(remote && remote.getVideoTracks().length),
+          relay: relayAvailable,
+          iceServers: iceServers.length,
         };
       },
     };

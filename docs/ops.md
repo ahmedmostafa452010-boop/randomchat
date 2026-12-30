@@ -18,6 +18,10 @@ It touches auth, runs a real database read and calls `chat_purge_reports()` (whi
 | --- | --- | --- |
 | Supabase | 500 MB DB, 5 GB egress, 2 projects, **200 concurrent realtime connections, 100 messages/sec**, pauses after 7 idle days | Pro $25/mo: 10,000 connections, 2,500 msg/sec, 8 GB DB, no pausing |
 | Vercel | Hobby: static + functions + 2 daily crons, ~100 GB bandwidth | Pro $20/mo per seat |
+| Metered TURN (Open Relay free) | 500 MB/month relayed, hard-capped, no card on file | Growth $99/mo for 150 GB |
+
+The TURN secret key lives in the Vercel environment as `METERED_SECRET_KEY` (plus `METERED_DOMAIN`)
+and in the vault; the page only ever sees short-lived credentials from `/api/turn`.
 
 The first wall is concurrent connections, not storage.
 
