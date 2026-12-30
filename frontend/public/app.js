@@ -302,6 +302,27 @@
   const retryBtn = document.getElementById('connbanner-retry');
   if (retryBtn) retryBtn.addEventListener('click', () => location.reload());
 
+  /* The camera mark in the header is a shortcut into video mode: it asks for
+     the camera, shows the self preview and puts the visitor in the video queue. */
+  async function switchToVideo() {
+    if (!requireAge()) return;
+    if (!chatStarted) {
+      if (modeChoice && modeChoice.hidden) showModeChoice();
+      startChat('video');
+      return;
+    }
+    const wasText = !videoMode;
+    applyMode('video');
+    await prepareVideoPreview();
+    if (state === 'chatting' && currentPartnerId) {
+      /* already talking in text: bring the camera into this same session */
+      if (wasText) void startVideo(currentPartnerId);
+    }
+  }
+
+  const brand = document.getElementById('brand-video');
+  if (brand) brand.addEventListener('click', () => { void switchToVideo(); });
+
   const chooseText = document.getElementById('choose-text');
   const chooseVideo = document.getElementById('choose-video');
   const videoToText = document.getElementById('video-to-text');
@@ -356,10 +377,10 @@
         key: window.__SUPABASE_KEY__,
       });
       wireSocket();
-      /* The visitor picks text or video first; both queue for a partner. */
-      const storedMode = localStorage.getItem('rc-mode');
-      if (storedMode === 'text' || storedMode === 'video') startChat(storedMode);
-      else showModeChoice();
+      /* Always ask text or video on entry. A remembered choice used to drop a
+         returning visitor straight into text, which is not what the tap on the
+         camera icon or a fresh visit should decide for them. */
+      if (adult) showModeChoice();
       return;
     }
 
@@ -667,6 +688,9 @@
   });
 
   async function refreshStats() {
+    /* the stats endpoint only exists in the Node build; in the Supabase mode
+       there is no server of ours to ask, and the request only 404s */
+    if (window.__CHAT_STAGE__ === 'supabase') return;
     try {
       const res = await fetch(BACKEND + '/api/stats');
       const data = await res.json();

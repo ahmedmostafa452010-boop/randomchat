@@ -42,7 +42,10 @@ body {
 .topbar {
   direction: ltr;
   position: relative;
-  z-index: 2;
+  /* above the mode chooser overlay (z-index 50): the camera mark in the header
+     is a real way into video mode, so it has to stay tappable while the
+     chooser is up */
+  z-index: 55;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -52,7 +55,8 @@ body {
   backdrop-filter: blur(8px);
 }
 
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink);
+  background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: start; }
 .brand-mark {
   width: 52px; height: 52px; border-radius: 16px;
   display: grid; place-items: center;
