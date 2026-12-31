@@ -603,3 +603,14 @@ main:not(.layout) > header h1 { margin: 0; font-size: 26px; color: #f3e8ff; }
 .nav-item .ic { width: 15px; height: 15px; margin-inline-end: 6px; vertical-align: -3px; }
 .lang .ic { width: 15px; height: 15px; }
 .foot-left .ic { color: #a855f7; }
+
+/* the footer line to his other product: plain, quiet, not a billboard */
+.foot-link {
+  color: #c9b6f5; text-decoration: none; border-bottom: 1px dashed rgba(168, 85, 247, .45);
+  padding-bottom: 1px; white-space: nowrap;
+}
+@media (max-width: 640px) {
+  /* the footer stacks on a phone; let its groups wrap instead of squeezing */
+  .foot-right { flex-wrap: wrap; gap: 8px 12px; }
+}
+.foot-link:hover, .foot-link:focus-visible { color: #fff; border-bottom-color: #a855f7; }
